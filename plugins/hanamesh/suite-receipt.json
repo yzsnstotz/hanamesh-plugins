@@ -32,12 +32,14 @@
         "darwin-arm64": {
           "sha256": "d82a321541d65109c696505135be3b7dd46e3358f0f04d664f50f0d1e1ccb8a6",
           "bytes": 26464732,
-          "archiveFormat": "tar.xz"
+          "archiveFormat": "tar.xz",
+          "legacyGzipSha256": "8c039d59f2fec6195e4281ad5b0d02b9a940897b4df7b849c6fb48be6787bba6"
         },
         "darwin-x64": {
           "sha256": "013a8f786a022ad1729cf435e3675e097a77d5a42eaf139a2d5d1d5309a027d4",
           "bytes": 28117144,
-          "archiveFormat": "tar.xz"
+          "archiveFormat": "tar.xz",
+          "legacyGzipSha256": "527f0578d9812e7dfa225121bda0b1546a6a0e4b5f556295fc8299c272de5fbf"
         },
         "linux-arm64": {
           "sha256": "c827d3d301e2eed1a51f36d0116b71b9e3d9e3b728f081615270ea40faac34c1",
@@ -76,7 +78,7 @@
     "usage": {
       "name": "@hanamesh/usage",
       "version": "0.4.1",
-      "sourceRevision": "49acfd87c2e8d250a1adab9106b11d6c8843b227",
+      "sourceRevision": "2ed529ada6dab87f592ea67273b3ba4c2327660e",
       "workingTreeDirty": false,
       "sourceFiles": [
         {
@@ -185,11 +187,11 @@
         },
         {
           "path": "agent/bin/node-runtime.json",
-          "sha256": "6fa531ca8718807d7f3cf677169217900106a134258310ca2cfa71b8ca9514e1"
+          "sha256": "2d92512506e47e4711ac7e964cf8f1503d6803d9014dee831eabd71c7309fbf4"
         },
         {
           "path": "agent/bin/runtime-bootstrap.pl",
-          "sha256": "c722948bd4bb6b741de2b3d0d29b02a51c1f6723ca25ea01325854cfd09ebbbc"
+          "sha256": "bca614c269166bfb2c76792044fe566b70d74a80eea0f257058dbc5860aa30ec"
         },
         {
           "path": "agent/bin/windows-detached.cs",
@@ -256,7 +258,7 @@
           "sha256": "0f5deebb0bae2d456ed3181e183639f5a087c436f6d3b869b087933343fc4cfb"
         }
       ],
-      "sourceSha256": "f17aeb7dda104c253b98ab37440e5369698329e3e89cff6769fe01b9a97da2fb"
+      "sourceSha256": "40af708360293a063504adef6581ce0f9509c09212ba0295767ab0b0e8fa8e53"
     },
     "core": {
       "name": "@hanamesh/core",
@@ -265,7 +267,7 @@
       "tarballSha256": "f1abc757f073978d67405cf2932838b2b94324e7f0e1a7177f50e7444cfd4422"
     }
   },
-  "payloadSha256": "d29a9081f784c04aaaab3956bcd4b9cb9069713edc0c83c022d16e7ebc26bbff",
+  "payloadSha256": "7b9e9116cc2409fc07af1fbbd254cbe802a9b27e470059b0e2ef3d38e86f71e2",
   "files": [
     {
       "path": ".claude-plugin/plugin.json",
@@ -293,11 +295,11 @@
     },
     {
       "path": "bin/node-runtime.json",
-      "sha256": "6fa531ca8718807d7f3cf677169217900106a134258310ca2cfa71b8ca9514e1"
+      "sha256": "2d92512506e47e4711ac7e964cf8f1503d6803d9014dee831eabd71c7309fbf4"
     },
     {
       "path": "bin/runtime-bootstrap.pl",
-      "sha256": "c722948bd4bb6b741de2b3d0d29b02a51c1f6723ca25ea01325854cfd09ebbbc"
+      "sha256": "bca614c269166bfb2c76792044fe566b70d74a80eea0f257058dbc5860aa30ec"
     },
     {
       "path": "bin/windows-detached.cs",
