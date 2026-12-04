@@ -2,10 +2,8 @@ import { UsageError } from './privacy.js';
 import { safeMetadata } from './privacy.js';
 import { validateEvent, validateStoredEvent, hasLegacyNonce } from './events.js';
 import { DEFAULT_EVENT_RETENTION_DAYS, DEFAULT_QUERY_LIMIT, DAY_MS, validateRetentionDays, validateQueryLimit } from './policy.js';
-/** Local storage admission DTO; public declarations stay independent of dev-only contracts. */
-/** C-USAGE per-item host rejection, stored as `USAGE_EVENT_HOST_REJECTED[:REASON]`. */
-export function isHostRejection(code) { return code === 'USAGE_EVENT_HOST_REJECTED' || (code?.startsWith('USAGE_EVENT_HOST_REJECTED:') ?? false); }
 const terminal = new Set(['sent', 'duplicate', 'rejected']);
+const isUnconfirmed = (event) => event.upload.state === 'pending' && ['UPLOAD_ATTEMPT_UNCONFIRMED', 'USAGE_STORAGE_UNAVAILABLE'].includes(event.upload.code ?? '');
 /** 去重身份：rc.7 起把归因两字段与回执纳入；同 eventId 不同归因/回执是 EVENT_IDENTITY_CONFLICT。 */
 function identity(event) {
     const receipt = event.receipt ?? null;
@@ -42,6 +40,9 @@ export function validateEventSnapshot(value) {
     if (snapshot.withdrawal !== null)
         validateWithdrawal(snapshot.withdrawal);
     if (snapshot.inventory === null || typeof snapshot.inventory !== 'object' || Array.isArray(snapshot.inventory) || !Object.hasOwn(snapshot.inventory, 'last'))
+        throw new UsageError('INVALID_EVENT_SNAPSHOT');
+    const installIds = snapshot.inventory.installIds;
+    if (installIds !== undefined && (!Array.isArray(installIds) || installIds.some(id => typeof id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) || new Set(installIds).size !== installIds.length))
         throw new UsageError('INVALID_EVENT_SNAPSHOT');
 }
 /** Retire only old, wire-incompatible pending facts before mounting a sender. Keep identity/signature/history intact. */
@@ -125,7 +126,7 @@ export class EventStore {
     }
     /** `dropPendingLoader`: never-sent loader install/uninstall events for these package names are removed in the same
      *  commit (an inventory source migration retracting records that were never valid user installs). */
-    updateInventory(scannedAt, items, inputs, dropPendingLoader = []) {
+    updateInventory(scannedAt, items, inputs, dropPendingLoader = [], bundled = new Map()) {
         const inserted = [];
         let duplicates = 0, dropped = 0;
         const drop = new Set(dropPendingLoader);
@@ -139,8 +140,25 @@ export class EventStore {
                 seenItems.add(item.entryId);
             }
             const cutoff = this.now() - this.eventRetentionDays * DAY_MS;
-            const events = this.snapshot.events.filter(event => !(terminal.has(event.upload.state) && event.upload.sentAt !== null && Date.parse(event.upload.sentAt) < cutoff)).filter(event => { const retract = event.source === 'loader' && event.upload.state === 'pending' && event.upload.attempts === 0 && event.upload.code === null && drop.has(event.hanaRef); if (retract)
-                dropped++; return !retract; });
+            const installIds = new Set(this.snapshot.inventory.installIds ?? []);
+            const events = this.snapshot.events.filter(event => {
+                const retract = event.source === 'loader' && event.upload.state === 'pending' && event.upload.attempts === 0 && event.upload.code === null && drop.has(event.hanaRef) && !bundled.has(event.hanaRef);
+                if (retract) {
+                    dropped++;
+                    return false;
+                }
+                // Keep the installation identity after its detailed record ages out.
+                if (event.source === 'loader' && event.action === 'install')
+                    installIds.add(event.eventId);
+                return !(terminal.has(event.upload.state) && event.upload.sentAt !== null && Date.parse(event.upload.sentAt) < cutoff);
+            }).map(event => {
+                if (event.upload.state === 'sent' || event.upload.state === 'duplicate' || isUnconfirmed(event))
+                    return event;
+                const version = bundled.get(event.hanaRef);
+                if (version === undefined || (event.source === 'loader' && event.evidenceRef !== `${event.hanaRef}@${version}`) || event.upload.code === 'USAGE_EVENT_CONFLICT' || event.upload.code === 'USAGE_BUILTIN_LOCAL_ONLY')
+                    return event;
+                return { ...event, upload: { ...event.upload, state: 'rejected', code: 'USAGE_BUILTIN_LOCAL_ONLY' } };
+            });
             for (const input of inputs) {
                 validateEvent(input);
                 const existing = events.find(event => event.eventId === input.eventId);
@@ -150,16 +168,45 @@ export class EventStore {
                     duplicates++;
                     continue;
                 }
+                if (installIds.has(input.eventId)) {
+                    duplicates++;
+                    continue;
+                }
                 if (events.length >= this.maxEvents)
                     throw new UsageError('EVENTS_CAPACITY_REACHED');
                 events.push(structuredClone(input));
                 inserted.push(input.eventId);
+                if (input.source === 'loader' && input.action === 'install')
+                    installIds.add(input.eventId);
             }
-            const next = { ...structuredClone(this.snapshot), events, inventory: { last: { scannedAt, items: structuredClone(items) } } };
+            const next = { ...structuredClone(this.snapshot), events, inventory: { last: { scannedAt, items: structuredClone(items) }, ...(installIds.size > 0 ? { installIds: [...installIds] } : {}) } };
             await this.commit(next);
         });
         this.tail = run.catch(() => { });
         return run.then(() => ({ inserted, duplicates, dropped }));
+    }
+    /** Retire records outside the current server backfill window without touching their signed payload. */
+    expirePending(deviceId, backfillWindowDays, at) {
+        const run = this.tail.then(async () => {
+            const cutoff = at - backfillWindowDays * DAY_MS;
+            let changed = false;
+            const events = this.snapshot.events.map(event => {
+                if (event.deviceId !== deviceId || isUnconfirmed(event))
+                    return event;
+                const occurred = Date.parse(event.occurredAt);
+                const pending = event.upload.state === 'pending' && occurred < cutoff;
+                const oldClockRejection = event.upload.state === 'rejected' && event.upload.code === 'USAGE_CLOCK_SKEW' && event.upload.sentAt !== null
+                    && occurred < Date.parse(event.upload.sentAt) - backfillWindowDays * DAY_MS;
+                if (!pending && !oldClockRejection)
+                    return event;
+                changed = true;
+                return { ...event, upload: { ...event.upload, state: 'rejected', code: 'USAGE_BACKFILL_EXPIRED' } };
+            });
+            if (changed)
+                await this.commit({ ...this.snapshot, events });
+        });
+        this.tail = run.catch(() => { });
+        return run;
     }
     applyUpload(eventIds, result, sentAt) {
         const run = this.tail.then(async () => {
@@ -198,28 +245,6 @@ export class EventStore {
         });
         this.tail = run.catch(() => { });
         return run;
-    }
-    /** A host-rejected event (USAGE_EVENT_HOST_REJECTED) was not stored by the server; on an explicit user resend it goes
-     *  back to pending with its original signed bytes. Never used by the automatic sender. Returns how many were reopened. */
-    reopenHostRejected(eventIds) {
-        let count = 0;
-        const run = this.tail.then(async () => {
-            if (this.snapshot.withdrawal !== null)
-                return;
-            const ids = new Set(eventIds);
-            const events = this.snapshot.events.map(event => {
-                // Historical signed bytes cannot pass today's wire format. Keep their
-                // terminal history intact instead of poisoning the pending sender queue.
-                if (!ids.has(event.eventId) || event.upload.state !== 'rejected' || !isHostRejection(event.upload.code) || hasLegacyNonce(event))
-                    return structuredClone(event);
-                count++;
-                return { ...structuredClone(event), upload: { ...event.upload, state: 'pending', code: null, sentAt: null } };
-            });
-            if (count > 0)
-                await this.commit({ ...structuredClone(this.snapshot), events });
-        });
-        this.tail = run.catch(() => { });
-        return run.then(() => count);
     }
     /** Conservative send intent uses the existing local diagnostic slot only.
      * Neither the signed event nor its attempt count changes at admission. */
@@ -260,54 +285,9 @@ export class EventStore {
         this.tail = run.catch(() => { });
         return run;
     }
-    /** A one-shot user selection may revisit unknown rows, but keeps their
-     * durable stop marker. No automatic sender uses this admission method. */
-    markResendIntent(eventIds) {
-        const run = this.tail.then(async () => {
-            const ids = new Set(eventIds);
-            let found = 0;
-            if (ids.size !== eventIds.length || this.snapshot.withdrawal !== null)
-                throw new UsageError('INVALID_UPLOAD_RESULT');
-            const events = this.snapshot.events.map(event => {
-                if (!ids.has(event.eventId))
-                    return structuredClone(event);
-                if (event.upload.state !== 'pending')
-                    throw new UsageError('INVALID_UPLOAD_RESULT');
-                found++;
-                const code = event.upload.code === 'USAGE_STORAGE_UNAVAILABLE' ? event.upload.code : 'UPLOAD_ATTEMPT_UNCONFIRMED';
-                return { ...structuredClone(event), upload: { ...event.upload, code } };
-            });
-            if (found !== ids.size)
-                throw new UsageError('INVALID_UPLOAD_RESULT');
-            await this.commit({ ...structuredClone(this.snapshot), events });
-        });
-        this.tail = run.catch(() => { });
-        return run;
-    }
-    /** Record one explicit failed attempt atomically; an ordinary new failure
-     * cannot erase a pre-existing unknown outcome from an earlier request. */
-    markResendFailure(eventIds, previousUnknown) {
-        const run = this.tail.then(async () => {
-            const ids = new Set(eventIds);
-            let found = 0;
-            const events = this.snapshot.events.map(event => {
-                if (!ids.has(event.eventId))
-                    return structuredClone(event);
-                if (event.upload.state !== 'pending')
-                    throw new UsageError('INVALID_UPLOAD_RESULT');
-                found++;
-                return { ...structuredClone(event), upload: { ...event.upload, code: previousUnknown.get(event.eventId) ?? null, attempts: event.upload.attempts + 1 } };
-            });
-            if (found !== ids.size)
-                throw new UsageError('INVALID_UPLOAD_RESULT');
-            await this.commit({ ...structuredClone(this.snapshot), events });
-        });
-        this.tail = run.catch(() => { });
-        return run;
-    }
     withdrawLocal(requestedAt, deviceId) {
         const run = this.tail.then(async () => { if (!validIso(requestedAt) || !validDeviceId(deviceId))
-            throw new UsageError('INVALID_WITHDRAWAL'); await this.commit({ ...structuredClone(this.snapshot), events: [], withdrawal: { requestedAt, deviceId, state: 'pending', attempts: 0, deletedEvents: null, lastError: null } }); });
+            throw new UsageError('INVALID_WITHDRAWAL'); await this.commit({ ...structuredClone(this.snapshot), events: [], inventory: { last: this.snapshot.inventory.last }, withdrawal: { requestedAt, deviceId, state: 'pending', attempts: 0, deletedEvents: null, lastError: null } }); });
         this.tail = run.catch(() => { });
         return run;
     }

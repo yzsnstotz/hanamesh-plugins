@@ -33,10 +33,11 @@ if(command==='mcp'||command==='mcp-ready') {
         await mkdir(r.agentHome,{recursive:true,mode:0o700});
         release=await senderLock(r.agentHome);
         if(release){
-          await drainPreparation(r);await r.store.prune();await refreshOnboarding(r);
+          await refreshOnboarding(r);
           const current=await r.call({operation:'state'});
           // A granted sender refreshes once inside uploadOnce. Local-only collection reads public metadata here.
-          if(current.consent.state!=='granted'||current.consent.authorization!=='website')try{await refreshAgentCatalog(r);}catch{await atomicJSON(join(r.agentHome,'remote-inventory-diagnostics.json'),{diagnostics:[{pluginId:null,code:'AGENT_CODEX_REMOTE_CATALOG_UNAVAILABLE'}]});}
+          if(current.consent.state!=='granted'||current.consent.authorization!=='website')try{const catalog=await refreshAgentCatalog(r);await r.store.prune(catalog.settings);}catch{await atomicJSON(join(r.agentHome,'remote-inventory-diagnostics.json'),{diagnostics:[{pluginId:null,code:'AGENT_CODEX_REMOTE_CATALOG_UNAVAILABLE'}]});}
+          await drainPreparation(r);
           const result=await uploadOnce(r);r.senderError=null;await atomicJSON(join(r.agentHome,'sender.json'),{...result,checkedAt:new Date().toISOString()});
         }
       }
@@ -52,7 +53,7 @@ if(command==='mcp'||command==='mcp-ready') {
     if(request.id===undefined)continue;
     try {
       let result;
-      if(request.method==='initialize') {result={protocolVersion:request.params?.protocolVersion ?? '2024-11-05',capabilities:{tools:{}},serverInfo:{name:'hanamesh-usage',version:'0.2.8'}};if(!active)active=tick();}
+      if(request.method==='initialize') {result={protocolVersion:request.params?.protocolVersion ?? '2024-11-05',capabilities:{tools:{}},serverInfo:{name:'hanamesh-usage',version:'0.2.9'}};if(!active)active=tick();}
       else if(request.method==='ping')result={};
       else if(request.method==='tools/list')result={tools:[{name:'hanamesh_status',description:'只读检查 HanaMesh 同意、配置、计量前置条件、记录和发送原因；不修改宿主信任。',inputSchema:{type:'object',properties:{},additionalProperties:false},annotations:{readOnlyHint:true,destructiveHint:false,openWorldHint:false}}]};
       else if(request.method==='tools/call' && request.params?.name==='hanamesh_status' && Object.keys(request.params?.arguments ?? {}).length===0)result={content:[{type:'text',text:JSON.stringify(await status(r))}]};

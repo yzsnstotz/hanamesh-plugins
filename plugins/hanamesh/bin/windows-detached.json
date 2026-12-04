@@ -1,0 +1,8 @@
+{
+  "sha256": "80405db4e5bd21ead968727d11737cddf70ad32c7633f32070881fcaaab1a394",
+  "architecture": "AnyCPU",
+  "builtFromRevision": "85d34a25debc6d8bdbb7a9e6a11aa04ebff69f2b",
+  "sourceSha256": "3f3b4484742403a8e27b624e04d7f494cb63ac288c5187e1c4259dda85a2508d",
+  "schemaVersion": 1,
+  "targetFramework": ".NET Framework 4"
+}

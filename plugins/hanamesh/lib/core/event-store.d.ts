@@ -22,6 +22,7 @@ export interface EventSnapshot {
             scannedAt: string;
             items: InventoryItem[];
         } | null;
+        installIds?: string[];
     };
 }
 export interface EventGlobalPort {
@@ -30,7 +31,6 @@ export interface EventGlobalPort {
 }
 /** Local storage admission DTO; public declarations stay independent of dev-only contracts. */
 /** C-USAGE per-item host rejection, stored as `USAGE_EVENT_HOST_REJECTED[:REASON]`. */
-export declare function isHostRejection(code: string | null): boolean;
 export interface IngestBatchResult {
     accepted: number;
     duplicates: number;
@@ -61,25 +61,18 @@ export declare class EventStore {
     signPending(signer: (event: UsageEvent) => UsageEvent): Promise<number>;
     /** `dropPendingLoader`: never-sent loader install/uninstall events for these package names are removed in the same
      *  commit (an inventory source migration retracting records that were never valid user installs). */
-    updateInventory(scannedAt: string, items: InventoryItem[], inputs: UsageEvent[], dropPendingLoader?: readonly string[]): Promise<{
+    updateInventory(scannedAt: string, items: InventoryItem[], inputs: UsageEvent[], dropPendingLoader?: readonly string[], bundled?: ReadonlyMap<string, string>): Promise<{
         inserted: string[];
         duplicates: number;
         dropped: number;
     }>;
+    /** Retire records outside the current server backfill window without touching their signed payload. */
+    expirePending(deviceId: string, backfillWindowDays: number, at: number): Promise<void>;
     applyUpload(eventIds: string[], result: IngestBatchResult, sentAt: string): Promise<void>;
-    /** A host-rejected event (USAGE_EVENT_HOST_REJECTED) was not stored by the server; on an explicit user resend it goes
-     *  back to pending with its original signed bytes. Never used by the automatic sender. Returns how many were reopened. */
-    reopenHostRejected(eventIds: string[]): Promise<number>;
     /** Conservative send intent uses the existing local diagnostic slot only.
      * Neither the signed event nor its attempt count changes at admission. */
     markUploadIntent(eventIds: string[], pending?: boolean): Promise<void>;
     markAttempts(eventIds: string[], code?: string | null, clearCode?: boolean): Promise<void>;
-    /** A one-shot user selection may revisit unknown rows, but keeps their
-     * durable stop marker. No automatic sender uses this admission method. */
-    markResendIntent(eventIds: string[]): Promise<void>;
-    /** Record one explicit failed attempt atomically; an ordinary new failure
-     * cannot erase a pre-existing unknown outcome from an earlier request. */
-    markResendFailure(eventIds: string[], previousUnknown: ReadonlyMap<string, string>): Promise<void>;
     withdrawLocal(requestedAt: string, deviceId: string): Promise<void>;
     markWithdrawal(input: {
         state: 'pending' | 'sent' | 'offline' | 'unconfirmed';
