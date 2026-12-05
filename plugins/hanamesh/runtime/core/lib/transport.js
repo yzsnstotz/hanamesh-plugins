@@ -52,7 +52,7 @@ export class ServerTransport {
     get configured() { return this.#origin !== null; }
     dispose() { this.#disposed = true; for (const controller of this.#active)
         controller.abort(); }
-    async request(path, init = {}) {
+    async request(path, { defaultOrigin = true, ...init } = {}) {
         if (this.#disposed)
             throw new CoreError('CORE_DISPOSED', 503);
         if (!this.#origin)
@@ -64,10 +64,10 @@ export class ServerTransport {
         this.#active.add(controller);
         const timer = setTimeout(() => controller.abort(), this.#timeoutMs);
         try {
-            // O1 identity requires an exact `Origin` on every POST/PATCH (docs/API.md), including non-browser callers; the device
-            // plugin identifies as the Server's own origin, which O1 lists in IDENTITY_TRUSTED_ORIGINS (its e2e does the same).
+            // Legacy device requests use the server origin. Signed account calls can rely
+            // on device authentication without synthesizing a browser Origin.
             const headers = new Headers(init.headers);
-            if (!headers.has('origin'))
+            if (defaultOrigin && !headers.has('origin'))
                 headers.set('origin', this.#origin);
             return await bounded(await this.#fetcher.call(globalThis, url, { ...init, headers, redirect: 'error', credentials: 'omit', signal: controller.signal }), this.#maxResponseBytes);
         }
