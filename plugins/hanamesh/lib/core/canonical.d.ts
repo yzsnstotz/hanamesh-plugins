@@ -1,3 +1,4 @@
+import { type UsageCompute } from './compute-event.js';
 /** O1 usage server signing input (hanamesh-server-usage docs/API.md): keys strictly in this order, only the six signed fields. */
 export declare function signingJSON(event: {
     deviceId: string;
@@ -6,5 +7,6 @@ export declare function signingJSON(event: {
     occurredAt: string;
     eventId: string;
     nonce: string;
+    compute?: UsageCompute;
 }): string;
 export declare function canonicalJSON(input: Record<string, unknown>): string;
