@@ -8,6 +8,6 @@ The plugin records minimal call metadata locally. Upload begins after you consen
 
 ## Release evidence
 
-- Usage materialization source `c0fc64bdf80292d199249945299ef7582b933ee1` and Core npm archive SHA-256 `9bcedeb3d1d2b1d0210e7d7349d1caca873ba00c331d9826eb9528f3b147ee55`.
-- Materialized plugin archive SHA-256 `f5b4c9782001314ce26cf6d9a12dafa653d370e72589e7214ade4d70700fa158`.
+- Usage materialization source `46058fe5765c5f246827978d05a6ae6c7bfd9609` and Core npm archive SHA-256 `9bcedeb3d1d2b1d0210e7d7349d1caca873ba00c331d9826eb9528f3b147ee55`.
+- Materialized plugin archive SHA-256 `f94f527113ce98c260cf19efc4d81388a63574668c82ba8cc9d986528f076da2`.
 - Payload SHA-256 `21ff65bbdc5b81f4ba5a8fa23f589b747164dde0b37a1be9df8f001f183de9f2`. The complete file inventory is in [suite-receipt.json](plugins/hanamesh/suite-receipt.json).
