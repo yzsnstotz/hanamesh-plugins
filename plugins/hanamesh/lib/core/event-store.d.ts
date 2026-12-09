@@ -58,6 +58,8 @@ export declare class EventStore {
     constructor(global: EventGlobalPort, maxEvents?: number, now?: () => number, eventRetentionDays?: number, queryLimit?: number);
     private commit;
     put(input: UsageEvent): Promise<'inserted' | 'duplicate'>;
+    /** The use references and all shares of one DSH turn commit together. */
+    putBatch(inputs: readonly UsageEvent[]): Promise<number>;
     signPending(signer: (event: UsageEvent) => UsageEvent): Promise<number>;
     /** `dropPendingLoader`: never-sent loader install/uninstall events for these package names are removed in the same
      *  commit (an inventory source migration retracting records that were never valid user installs). */
@@ -69,6 +71,10 @@ export declare class EventStore {
     /** Retire records outside the current server backfill window without touching their signed payload. */
     expirePending(deviceId: string, backfillWindowDays: number, at: number): Promise<void>;
     applyUpload(eventIds: string[], result: IngestBatchResult, sentAt: string): Promise<void>;
+    rejectBeforeUpload(rejected: readonly {
+        eventId: string;
+        code: string;
+    }[], checkedAt: string): Promise<void>;
     /** Conservative send intent uses the existing local diagnostic slot only.
      * Neither the signed event nor its attempt count changes at admission. */
     markUploadIntent(eventIds: string[], pending?: boolean): Promise<void>;

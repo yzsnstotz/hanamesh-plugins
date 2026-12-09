@@ -1,3 +1,5 @@
+import { computeTokensForCap, maxComputeTokensPerEvent, validUsageCompute } from './compute-event.js';
+import { tokenCount } from './compute.js';
 import { UsageError, isObject, safeMetadata } from './privacy.js';
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const base64url = /^[A-Za-z0-9_-]+$/;
@@ -8,7 +10,7 @@ const providerToken = /^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$/;
 const modelToken = /^[A-Za-z0-9][A-Za-z0-9_.:/@+-]{0,127}$/;
 const secretLike = /(?:^sk-|^sk_|^bearer[.:-]|ghp_|github_pat_|xox[baprs]-|secret|password|api.?key|private.?key)/i;
 const REQUIRED_KEYS = ['schemaVersion', 'eventId', 'deviceId', 'hanaRef', 'action', 'occurredAt', 'nonce', 'signature', 'sourceHanaRef', 'targetRef', 'source', 'sourcePlugin', 'evidenceRef', 'upload'];
-const OPTIONAL_KEYS = ['receipt'];
+const OPTIONAL_KEYS = ['receipt', 'compute', 'tokens'];
 const exact = (value, names) => Object.keys(value).sort().join('|') === [...names].sort().join('|');
 function exactWithOptional(value, required, optional) {
     const keys = Object.keys(value);
@@ -67,7 +69,7 @@ function validateEventShape(input, stored) {
         invalid();
     if (typeof input.deviceId !== 'string' || input.deviceId.length < 8 || input.deviceId.length > 160 || !base64url.test(input.deviceId))
         invalid();
-    if (!validHanaRef(input.hanaRef) || !['install', 'open', 'use', 'uninstall'].includes(String(input.action)))
+    if (!validHanaRef(input.hanaRef) || !['install', 'open', 'use', 'uninstall', 'compute'].includes(String(input.action)))
         invalid();
     if (!validIso(input.occurredAt) || !(validNonce(input.nonce) || stored && historicalNonce(input.nonce)))
         invalid();
@@ -78,6 +80,15 @@ function validateEventShape(input, stored) {
     if (input.targetRef !== null && !validTargetRef(input.targetRef))
         invalid();
     if (Object.hasOwn(input, 'receipt') && input.receipt !== null && (input.action !== 'use' || !validReceipt(input.receipt)))
+        invalid();
+    if (input.action === 'compute') {
+        if (!validUsageCompute(input.compute) || input.compute.useEventId === input.eventId
+            || computeTokensForCap(input.compute) > maxComputeTokensPerEvent || input.source !== 'session-log'
+            || input.sourceHanaRef !== null || input.targetRef !== null
+            || (input.tokens !== null && tokenCount(input.tokens) === null))
+            invalid();
+    }
+    else if (Object.hasOwn(input, 'compute') || Object.hasOwn(input, 'tokens'))
         invalid();
     if (!['session-log', 'loader', 'seat'].includes(String(input.source)))
         invalid();
@@ -107,6 +118,11 @@ export function wireEvent(input) {
     // base64url values. Refuse stubs before signing or forming an upload batch.
     if (!/^[A-Za-z0-9_-]{43}$/.test(input.deviceId))
         invalid();
+    if (input.action === 'compute' && input.compute) {
+        const { deviceId, hanaRef, action, occurredAt, eventId, nonce, signature, compute } = input;
+        return { deviceId, hanaRef, action, occurredAt, eventId, nonce, signature, channel: 'dsh',
+            compute: structuredClone(compute), evidence: { level: 'self-reported', scheme: null, ref: null, receipt: null } };
+    }
     const receipt = input.receipt ?? null;
     return {
         deviceId: input.deviceId, hanaRef: input.hanaRef, action: input.action, occurredAt: input.occurredAt, eventId: input.eventId, nonce: input.nonce, signature: input.signature,
@@ -131,6 +147,7 @@ export function exportEventProjection(input) {
         sourceHanaRef: input.sourceHanaRef,
         targetRef: input.targetRef,
         receipt: receipt === null ? null : { providerId: receipt.providerId, model: receipt.model, count: receipt.count },
+        ...(input.compute ? { compute: structuredClone(input.compute), tokens: input.tokens ?? null } : {}),
         source: input.source,
         sourcePlugin: input.sourcePlugin,
         evidenceRef: input.evidenceRef,

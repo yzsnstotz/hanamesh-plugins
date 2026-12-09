@@ -1,4 +1,5 @@
 import { privateWindowsDirectory } from './windows-private.js';
+import { statSync } from 'node:fs';
 import { randomBytes } from 'node:crypto';
 import { link, mkdir, open, readFile, unlink } from 'node:fs/promises';
 import { isAbsolute, join } from 'node:path';
@@ -34,6 +35,23 @@ function parseDevice(text) {
 export function fileSharedDeviceStore(root) {
     const dir = join(root, 'identity');
     const location = join(dir, 'device.json');
+    const retired = (id) => join(dir, `retired-${id}`);
+    const assertDeviceId = (id) => {
+        if (!/^[A-Za-z0-9_-]{43}$/.test(id))
+            throw new CoreError('CORE_INPUT_INVALID', 400);
+    };
+    const isRetired = (id) => {
+        assertDeviceId(id);
+        try {
+            statSync(retired(id));
+        }
+        catch (error) {
+            if (code(error) === 'ENOENT')
+                return false;
+            throw storeUnavailable(error);
+        }
+        return true;
+    };
     const read = async () => {
         let text;
         try {
@@ -48,9 +66,48 @@ export function fileSharedDeviceStore(root) {
     };
     return Object.freeze({
         location,
-        read,
+        isRetired,
+        async read() {
+            const device = await read();
+            if (device && isRetired(device.deviceId))
+                throw new CoreError('CORE_DEVICE_RETIRED', 409);
+            return device;
+        },
+        /** Called under the portable sender lease after Usage confirms withdrawal. */
+        async forget(deviceId) {
+            assertDeviceId(deviceId);
+            const existing = await read();
+            if (existing?.deviceId !== deviceId) {
+                if (isRetired(deviceId))
+                    return;
+                throw new CoreError('CORE_DEVICE_CHANGED', 409);
+            }
+            // Persist only the public ID before removing the key so a DSH mirror cannot reclaim it.
+            try {
+                const marker = await open(retired(deviceId), 'wx', 0o600);
+                try {
+                    await marker.sync();
+                }
+                finally {
+                    await marker.close();
+                }
+            }
+            catch (error) {
+                if (code(error) !== 'EEXIST')
+                    throw storeUnavailable(error);
+            }
+            try {
+                await unlink(location);
+            }
+            catch (error) {
+                if (code(error) !== 'ENOENT')
+                    throw storeUnavailable(error);
+            }
+        },
         async claim(device) {
             verifyDevice(device);
+            if (isRetired(device.deviceId))
+                throw new CoreError('CORE_DEVICE_RETIRED', 409);
             const temp = `${location}.${process.pid}.${randomBytes(6).toString('hex')}.tmp`;
             try {
                 await mkdir(dir, { recursive: true, mode: 0o700 });
@@ -77,6 +134,8 @@ export function fileSharedDeviceStore(root) {
             const winner = await read();
             if (winner === null)
                 throw storeUnavailable({ code: 'ENOENT' });
+            if (isRetired(winner.deviceId))
+                throw new CoreError('CORE_DEVICE_RETIRED', 409);
             return winner;
         },
     });

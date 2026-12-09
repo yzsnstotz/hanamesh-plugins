@@ -1,4 +1,5 @@
-export type Action = 'install' | 'open' | 'use' | 'uninstall';
+import { type UsageCompute } from './compute-event.js';
+export type Action = 'install' | 'open' | 'use' | 'uninstall' | 'compute';
 export type UploadState = 'pending' | 'sent' | 'duplicate' | 'rejected';
 /** rc.7 使用回执：应用 × 供应商 × 模型 × 次数；不记内容。只允许挂在 `use` 事件上。 */
 export interface UsageReceipt {
@@ -21,6 +22,8 @@ export interface UsageEvent {
     targetRef: string | null;
     /** rc.7 使用回执；rc.6 及更早的本地事件没有这个键，读取时视为 null。 */
     receipt?: UsageReceipt | null;
+    compute?: UsageCompute;
+    tokens?: number | null;
     source: 'session-log' | 'loader' | 'seat';
     sourcePlugin: string | null;
     evidenceRef: string | null;
@@ -36,6 +39,14 @@ export type WireUsageEvent = Pick<UsageEvent, 'deviceId' | 'hanaRef' | 'action' 
     sourceHanaRef?: string;
     targetRef?: string;
     receipt?: UsageReceipt;
+    channel?: 'dsh';
+    compute?: UsageCompute;
+    evidence?: {
+        level: 'self-reported';
+        scheme: null;
+        ref: null;
+        receipt: null;
+    };
 };
 export declare function validTargetRef(value: unknown): value is string;
 export declare function validReceipt(value: unknown): value is UsageReceipt;
