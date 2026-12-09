@@ -85,7 +85,7 @@
     "usage": {
       "name": "@hanamesh/usage",
       "version": "0.5.1",
-      "sourceRevision": "46058fe5765c5f246827978d05a6ae6c7bfd9609",
+      "sourceRevision": "d15543502a5becfa7bbe10700d09ae3fdfe0dea8",
       "workingTreeDirty": false,
       "sourceFiles": [
         {
@@ -286,7 +286,7 @@
         },
         {
           "path": "tools/package-agent.mjs",
-          "sha256": "98d9fc0720d2ea79b32658a34e9e9cc8aac4d1331f627a68ee02f67f485033f1"
+          "sha256": "f629480782096322b526330c5b061a33920973e7ebbfcda40d91e3686e962138"
         },
         {
           "path": "src/core/agent-event.ts",
@@ -309,16 +309,16 @@
           "sha256": "caf8d4e57c3991beedffea79c16ee26f073653b9442b666d21bf9495e96d28e3"
         }
       ],
-      "sourceSha256": "18dd2881448176250f0e8fc6d73f6ef0c59c3fc65c0bf1e61f8a7367054ff6c6"
+      "sourceSha256": "87b2f4960d97b11cd0dae14ac332a7a4624d9ed413a68c26248b9653372e47e7"
     },
     "core": {
       "name": "@hanamesh/core",
-      "version": "0.5.1",
+      "version": "0.6.0",
       "agentProtocolVersion": 2,
-      "tarballSha256": "9bcedeb3d1d2b1d0210e7d7349d1caca873ba00c331d9826eb9528f3b147ee55"
+      "tarballSha256": "f68a715224656050752cf119f6f04b1bb9c735a479cdbe59d128a8c901c36f4f"
     }
   },
-  "payloadSha256": "21ff65bbdc5b81f4ba5a8fa23f589b747164dde0b37a1be9df8f001f183de9f2",
+  "payloadSha256": "a5f9fd304be5e59ae5c61b32cc69e4875a8461a43e5ba5575672cef5abb5aad0",
   "files": [
     {
       "path": ".claude-plugin/plugin.json",
@@ -654,7 +654,7 @@
     },
     {
       "path": "runtime/core/lib/contracts.js",
-      "sha256": "5ac78d10ef44e90e08faa467727e51836680b7518d6857adf85f959811198633"
+      "sha256": "e36899611077ec89c1aae859225b189deb05ecdb37bbddba3aaeaa19841f7366"
     },
     {
       "path": "runtime/core/lib/device.js",
@@ -694,7 +694,7 @@
     },
     {
       "path": "runtime/core/package.json",
-      "sha256": "734a809dc1670b553175606530eb02cf600f93106eae3e7f3d585c32b59cc26b"
+      "sha256": "763f96630b89ec24075d39cbc2befdbc81654aa68a6f5dc71fd8ce9c0f723e87"
     },
     {
       "path": "skills/hanamesh/SKILL.md",
