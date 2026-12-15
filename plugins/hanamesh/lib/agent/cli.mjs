@@ -57,7 +57,7 @@ if(command==='mcp'||command==='mcp-ready') {
     if(request.id===undefined)continue;
     try {
       let result;
-      if(request.method==='initialize') {result={protocolVersion:request.params?.protocolVersion ?? '2024-11-05',capabilities:{tools:{listChanged:true}},serverInfo:{name:'hanamesh-usage',version:'0.4.0'}};if(!active)active=tick();}
+      if(request.method==='initialize') {result={protocolVersion:request.params?.protocolVersion ?? '2024-11-05',capabilities:{tools:{listChanged:true}},serverInfo:{name:'hanamesh-usage',version:'0.4.1'}};if(!active)active=tick();}
       else if(request.method==='ping')result={};
       else if(request.method==='tools/list')result={tools:toolDescriptions};
       else if(request.method==='tools/call'){
