@@ -37,7 +37,32 @@ export function sumComputeUsage(calls) {
         exactTotal = exactTotal === null || value === null ? null : tokenCount(exactTotal + value);
     }
     total.totalTokens = exactTotal;
+    total.promptTokens = minimumPromptTokens(calls);
     return total.inputTokens === null || total.outputTokens === null ? null : total;
+}
+/** Sum of known parts, or null when any part is unreported (never filled with zero). */
+export function knownSum(...parts) {
+    let sum = 0;
+    for (const part of parts) {
+        const value = tokenCount(part);
+        if (value === null)
+            return null;
+        sum += value;
+    }
+    return tokenCount(sum);
+}
+/** Orchestration 12-13 (never over-count): the smallest single-request prompt among the event's requests, so a long-context
+ * tier applies only when every counted request crossed it. Each channel reader sets one request's `promptTokens` in its
+ * provider's native definition; unknown for any request means the event omits it. */
+function minimumPromptTokens(calls) {
+    let minimum = null;
+    for (const call of calls) {
+        const value = tokenCount(call.promptTokens);
+        if (value === null)
+            return null;
+        minimum = minimum === null ? value : Math.min(minimum, value);
+    }
+    return minimum;
 }
 /** Integer shares conserve tokens. A stable plugin order decides indivisible remainders. */
 export function splitComputeUsage(usage, hanaRefs) {

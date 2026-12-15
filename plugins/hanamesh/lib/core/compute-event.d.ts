@@ -18,6 +18,8 @@ export interface UsageCompute {
     cacheReadTokens: Measurement;
     outputTokens: Measurement;
     reasoningTokens: Measurement;
+    /** C-USAGE 0.38: smallest single-request prompt length of the event's requests; omitted when unknown. */
+    promptTokens?: Measurement;
 }
 declare const selfReported: {
     readonly level: "self-reported";
@@ -28,7 +30,7 @@ declare const selfReported: {
 type Context = {
     channel: 'dsh';
 } | {
-    channel: 'claude' | 'codex';
+    channel: 'claude' | 'codex' | 'antigravity';
     feature: string;
     success: boolean | null;
     remotePluginId?: string;

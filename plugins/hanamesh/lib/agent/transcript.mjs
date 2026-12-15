@@ -1,7 +1,8 @@
 import {constants} from 'node:fs';
 import {open, realpath, readdir} from 'node:fs/promises';
 import {basename, dirname, isAbsolute, join, relative, sep} from 'node:path';
-import {computeKey, computeRouteId, computeTokenTotal, sumComputeUsage, tokenCount} from '../core/compute.js';
+import {computeKey, computeRouteId, computeTokenTotal, sumComputeUsage, tokenCount, knownSum} from '../core/compute.js';
+import {readAntigravityTurns} from './antigravity.mjs';
 
 const sessionPattern = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
 const codexFilename = /^rollout-.+-([a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12})\.jsonl$/i;
@@ -13,6 +14,7 @@ export function transcriptLocator(payload, channel) {
   const path = payload.transcript_path;
   const session = payload.session_id.toLowerCase();
   const sessionKey = computeKey(channel, session);
+  if (channel === 'antigravity') return { sessionKey, path:null };
   if (channel === 'claude') {
     return typeof path === 'string' && isAbsolute(path) && basename(path).toLowerCase() === session + '.jsonl'
       ? { sessionKey, path } : null;
@@ -92,6 +94,10 @@ function claudeCall(message) {
     provider:'anthropic', model:message.model, inputTokens:tokenCount(usage.input_tokens),
     outputTokens:tokenCount(usage.output_tokens), cacheWriteTokens, cacheReadTokens:tokenCount(usage.cache_read_input_tokens),
     cacheWrite5mTokens:splitKnown ? minutes : null, cacheWrite1hTokens:splitKnown ? hours : null, reasoningTokens:null,
+    // Anthropic: "A request's prompt length counts all of its input tokens, including cache reads and cache writes"
+    // = input_tokens + cache_read_input_tokens + cache_creation_input_tokens
+    // (https://docs.claude.com/en/docs/build-with-claude/prompt-caching#tracking-cache-performance).
+    promptTokens:knownSum(usage.input_tokens, usage.cache_read_input_tokens, usage.cache_creation_input_tokens),
   };
 }
 
@@ -158,6 +164,9 @@ function codexCall(usage, provider, model) {
     reasoningTokens:reasoning !== null && reasoning <= outputTokens ? reasoning : null,
     cacheWriteTokens:tokenCount(usage.cache_write_input_tokens), cacheWrite5mTokens:null, cacheWrite1hTokens:null,
     totalTokens:tokenCount(usage.total_tokens),
+    // OpenAI: input_tokens already includes input_tokens_details.cached_tokens and there is no billed cache write, so the
+    // prompt length is input_tokens itself (https://platform.openai.com/docs/guides/prompt-caching#requirements).
+    promptTokens:input,
   };
 }
 
@@ -203,6 +212,7 @@ async function readCodex(lines, sessionKey, wanted) {
 /** Reads the native journal only inside its channel's home, and returns an allowlisted projection. */
 export async function readComputeTurns(home, channel, locator, wanted, stoppedAt) {
   try {
+    if (channel === 'antigravity') return await readAntigravityTurns(home, locator, wanted);
     const path = await transcriptFile(home, channel, locator);
     if (!path) return [];
     const lines = jsonl(path);

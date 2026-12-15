@@ -5,7 +5,7 @@ export interface AgentEvent {
     occurredAt: string;
     eventId: string;
     nonce: string;
-    channel: 'claude' | 'codex';
+    channel: 'claude' | 'codex' | 'antigravity';
     feature: string;
     success: boolean | null;
     remotePluginId?: string;
@@ -17,7 +17,7 @@ export declare function agentEventForFact(deviceId: string, row: {
     factId: string;
     hanaRef: string;
     occurredAt: string;
-    channel: 'claude' | 'codex';
+    channel: 'claude' | 'codex' | 'antigravity';
     feature: string;
     success: boolean | null;
     remote?: {
@@ -29,7 +29,7 @@ export declare function agentEventForFact(deviceId: string, row: {
 export declare function agentInstallEventForFact(deviceId: string, row: {
     hanaRef: string;
     occurredAt: string;
-    channel: 'claude' | 'codex';
+    channel: 'claude' | 'codex' | 'antigravity';
     feature: string;
     success: boolean | null;
     remote?: {
