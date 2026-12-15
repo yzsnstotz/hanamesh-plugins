@@ -8,6 +8,7 @@ import {atomicJSON,readJSON} from './store.mjs';
 import {status} from './status.mjs';
 import {callTool,toolDescriptions} from './tools.mjs';
 import {uploadOnce} from './upload.mjs';
+import {pruneSessions} from './skill-log.mjs';
 import {senderLock} from './sender-lock.mjs';
 import {localRecordingEnabled,refreshOnboarding} from './onboarding.mjs';
 import {beginWithdrawal,finishWithdrawal} from './withdraw.mjs';
@@ -37,7 +38,7 @@ if(command==='mcp'||command==='mcp-ready') {
           await refreshOnboarding(r);
           const current=await r.call({operation:'state'});
           // A granted sender refreshes once inside uploadOnce. Local-only collection reads public metadata here.
-          if(current.consent.state!=='granted'||current.consent.authorization!=='website')try{const catalog=await refreshAgentCatalog(r);await r.store.prune(catalog.settings);}catch{await atomicJSON(join(r.agentHome,'remote-inventory-diagnostics.json'),{diagnostics:[{pluginId:null,code:'AGENT_CODEX_REMOTE_CATALOG_UNAVAILABLE'}]});}
+          if(current.consent.state!=='granted'||current.consent.authorization!=='website')try{const catalog=await refreshAgentCatalog(r);await r.store.prune(catalog.settings);await pruneSessions(r,Date.now()-catalog.settings.backfillWindowDays*86400000);}catch{await atomicJSON(join(r.agentHome,'remote-inventory-diagnostics.json'),{diagnostics:[{pluginId:null,code:'AGENT_CODEX_REMOTE_CATALOG_UNAVAILABLE'}]});}
           await drainPreparation(r);
           const result=await uploadOnce(r);r.senderError=null;await atomicJSON(join(r.agentHome,'sender.json'),{...result,checkedAt:new Date().toISOString()});
         }
@@ -57,7 +58,7 @@ if(command==='mcp'||command==='mcp-ready') {
     if(request.id===undefined)continue;
     try {
       let result;
-      if(request.method==='initialize') {result={protocolVersion:request.params?.protocolVersion ?? '2024-11-05',capabilities:{tools:{listChanged:true}},serverInfo:{name:'hanamesh-usage',version:'0.4.1'}};if(!active)active=tick();}
+      if(request.method==='initialize') {result={protocolVersion:request.params?.protocolVersion ?? '2024-11-05',capabilities:{tools:{listChanged:true}},serverInfo:{name:'hanamesh-usage',version:'0.4.2'}};if(!active)active=tick();}
       else if(request.method==='ping')result={};
       else if(request.method==='tools/list')result={tools:toolDescriptions};
       else if(request.method==='tools/call'){
