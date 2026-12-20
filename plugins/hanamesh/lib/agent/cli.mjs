@@ -58,7 +58,7 @@ if(command==='mcp'||command==='mcp-ready') {
     if(request.id===undefined)continue;
     try {
       let result;
-      if(request.method==='initialize') {result={protocolVersion:request.params?.protocolVersion ?? '2024-11-05',capabilities:{tools:{listChanged:true}},serverInfo:{name:'hanamesh-usage',version:'0.4.2'}};if(!active)active=tick();}
+      if(request.method==='initialize') {result={protocolVersion:request.params?.protocolVersion ?? '2024-11-05',capabilities:{tools:{listChanged:true}},serverInfo:{name:'hanamesh-usage',version:'0.4.3'}};if(!active)active=tick();}
       else if(request.method==='ping')result={};
       else if(request.method==='tools/list')result={tools:toolDescriptions};
       else if(request.method==='tools/call'){
@@ -84,7 +84,7 @@ if(command==='mcp'||command==='mcp-ready') {
     } else if(command==='withdraw') {
       const deleted=await beginWithdrawal(r);result={consent:'withheld',localDeleted:true,remoteDeletion:deleted.state,...deleted};
     } else if(command==='bind-link') {
-      result=await refreshOnboarding(r,{link:true});
+      result=await refreshOnboarding(r,{link:true,reopen:true});
     } else if(command==='resend') {
       const id=process.argv[3];if(!/^[a-f0-9]{64}$/.test(id ?? ''))throw new Error('AGENT_FACT_INVALID');
       const row=(await r.store.rows()).find(row=>row.factId===id);

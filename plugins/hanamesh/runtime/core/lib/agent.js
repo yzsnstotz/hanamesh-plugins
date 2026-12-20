@@ -144,6 +144,18 @@ export async function agentCall(config, input) {
             return { consent: await close() };
         fail('CORE_AGENT_WEB_CONSENT_REQUIRED');
     }
+    // Only an explicit user request to bind again reaches this. It drops the closed generation, so the next prepare asks the
+    // website for a new one; it grants nothing. The stop note goes last: an interrupted restart is still closed.
+    if (input.operation === 'restartOnboarding') {
+        if (Object.keys(input).sort().join('|') !== 'consentId|operation' || typeof input.consentId !== 'string')
+            return fail('CORE_INPUT_INVALID');
+        if (consent.state !== 'withheld' || consent.changedAt === null || input.consentId !== consent.consentId)
+            return fail('CORE_AGENT_RESTART_NOT_ALLOWED');
+        await rm(grantFile, { force: true });
+        await rm(preparedFile, { force: true });
+        await rm(consentFile, { force: true });
+        return { consent: await readConsent() };
+    }
     const store = fileSharedDeviceStore(config.sharedHome);
     if (input.operation === 'forgetDevice') {
         if (Object.keys(input).sort().join('|') !== 'consentId|deviceId|operation' || typeof input.deviceId !== 'string' ||
@@ -163,7 +175,7 @@ export async function agentCall(config, input) {
     }
     const existing = await store.read();
     if (input.operation === 'state')
-        return { agentProtocolVersion: 2, canForgetDevice: true, deviceId: existing?.deviceId ?? null, publicKey: existing?.publicKey ?? null, consent, serverOrigin: origin, websiteOrigin: website };
+        return { agentProtocolVersion: 2, canForgetDevice: true, canRestartOnboarding: true, deviceId: existing?.deviceId ?? null, publicKey: existing?.publicKey ?? null, consent, serverOrigin: origin, websiteOrigin: website };
     if (input.operation === 'prepareOnboarding' || input.operation === 'syncOnboarding') {
         if (Object.keys(input).join('|') !== 'operation')
             fail('CORE_INPUT_INVALID');
@@ -203,6 +215,9 @@ export async function agentCall(config, input) {
                 fail('CORE_AGENT_ONBOARDING_UNCONFIRMED');
             const path = `/v2/usage/me/devices/${existing.deviceId}/consents/${prepared.consentId}`;
             const facts = snapshot(await upstreamJson(await transport.request(path, { method: 'GET', headers: headersFor(existing, 'GET', path, null) })), prepared);
+            // A restart while this read was in flight made the answer about an older generation.
+            if ((await readPrepared())?.consentId !== prepared.consentId && (await readConsent()).changedAt === null)
+                fail('CORE_AGENT_ONBOARDING_UNCONFIRMED');
             if (facts.state === 'withdrawn')
                 await close();
             if (facts.state === 'active')
