@@ -85,7 +85,7 @@
     "usage": {
       "name": "@hanamesh/usage",
       "version": "0.5.6",
-      "sourceRevision": "bfe8385a2382f35b290f0587191442474b4fff95",
+      "sourceRevision": "3a2f9698027fc3dcbe6be0405eeaf26cfdb656ea",
       "workingTreeDirty": false,
       "sourceFiles": [
         {
@@ -126,7 +126,7 @@
         },
         {
           "path": "src/agent/inventory.mjs",
-          "sha256": "29d15faf221c9fb0674229ddea0276f687cbd0650234fdf00dabdd96005993ef"
+          "sha256": "ff952e8f0bbd8f15b39d93418f46f189d6cf01982a46bba02dbbde13b6f06fb8"
         },
         {
           "path": "src/agent/notice.mjs",
@@ -317,7 +317,7 @@
           "sha256": "caf8d4e57c3991beedffea79c16ee26f073653b9442b666d21bf9495e96d28e3"
         }
       ],
-      "sourceSha256": "dbf40769248e88aa73eab2ab37f1d49295831899d1f0d2426316ba0de6c06b87"
+      "sourceSha256": "fd6cd34343dd01c5ab586fd87a67b863ef587b0521e9383f2a57f2bac457b8a0"
     },
     "core": {
       "name": "@hanamesh/core",
@@ -326,7 +326,7 @@
       "tarballSha256": "0761a381cbff6c0671976812ed80b6b0b884e32f898f72677904455475d64c4a"
     }
   },
-  "payloadSha256": "a60407367dbcfc0835f48c6a81f43b8e470fea635d29c0eaa70c2e9d80d2ac44",
+  "payloadSha256": "f5323e5b516d540647a874526fd6fcca543f3594bfd3b959ad4f7ba1778bb0ca",
   "files": [
     {
       "path": ".claude-plugin/plugin.json",
@@ -434,7 +434,7 @@
     },
     {
       "path": "lib/agent/inventory.mjs",
-      "sha256": "29d15faf221c9fb0674229ddea0276f687cbd0650234fdf00dabdd96005993ef"
+      "sha256": "ff952e8f0bbd8f15b39d93418f46f189d6cf01982a46bba02dbbde13b6f06fb8"
     },
     {
       "path": "lib/agent/notice.mjs",
