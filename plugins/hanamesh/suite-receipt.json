@@ -85,7 +85,7 @@
     "usage": {
       "name": "@hanamesh/usage",
       "version": "0.5.6",
-      "sourceRevision": "3a2f9698027fc3dcbe6be0405eeaf26cfdb656ea",
+      "sourceRevision": "e663e0cd7f6229ab850afeb7e295fe4aeb450b43",
       "workingTreeDirty": false,
       "sourceFiles": [
         {
@@ -323,7 +323,7 @@
       "name": "@hanamesh/core",
       "version": "0.6.2",
       "agentProtocolVersion": 2,
-      "tarballSha256": "0761a381cbff6c0671976812ed80b6b0b884e32f898f72677904455475d64c4a"
+      "tarballSha256": "4f684db5464dd583e01bad37a5eeacf600a7ccbe75148a633c06f0b5ba5660dd"
     }
   },
   "payloadSha256": "f5323e5b516d540647a874526fd6fcca543f3594bfd3b959ad4f7ba1778bb0ca",

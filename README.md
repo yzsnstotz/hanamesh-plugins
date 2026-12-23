@@ -18,9 +18,9 @@ After unlinking, request a new link and approve it on the website. The new conse
 
 ## Build inputs
 
-- Core source `9ed80b4994461648dc2709c3428aa78a4bbccef2`.
+- Core source `cd04e819035a15010013a2508e83809b52850e11`.
 
-- Usage source `3a2f9698027fc3dcbe6be0405eeaf26cfdb656ea` and Core npm archive SHA-256 `0761a381cbff6c0671976812ed80b6b0b884e32f898f72677904455475d64c4a`.
+- Usage source `e663e0cd7f6229ab850afeb7e295fe4aeb450b43` and Core npm archive SHA-256 `4f684db5464dd583e01bad37a5eeacf600a7ccbe75148a633c06f0b5ba5660dd`.
 - Payload SHA-256 `f5323e5b516d540647a874526fd6fcca543f3594bfd3b959ad4f7ba1778bb0ca`. See the [file inventory](plugins/hanamesh/suite-receipt.json).
 
 ## 已知限制 / Known limitations (0.4.3)
