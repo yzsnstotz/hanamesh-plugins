@@ -85,7 +85,7 @@
     "usage": {
       "name": "@hanamesh/usage",
       "version": "0.5.7",
-      "sourceRevision": "33f8450481a16c2035555adfbb99f4c0c2e09a44",
+      "sourceRevision": "bb7de0c1211cab8e66298a9abba1fe1b21ab4aa3",
       "workingTreeDirty": false,
       "sourceFiles": [
         {
@@ -98,7 +98,7 @@
         },
         {
           "path": "src/agent/catalog.mjs",
-          "sha256": "d6f280ce3e382d10dfab51e36dc23d92a4c14ccf953e97366aa884b34581ff98"
+          "sha256": "6c3db65c677d214e057c9a3a91292f6bb2d98f8b99066d72f228cb63cd3e6c99"
         },
         {
           "path": "src/agent/cli.mjs",
@@ -174,7 +174,7 @@
         },
         {
           "path": "src/agent/store.mjs",
-          "sha256": "3c76e14152392b965888e5271f107191747d2833bdc01bfba45caf88331b7d7a"
+          "sha256": "6ab942ee25c0fe58d8079f4087f07619bc939221216cc9acc97b1cfe38b826cf"
         },
         {
           "path": "src/agent/tools.mjs",
@@ -317,7 +317,7 @@
           "sha256": "caf8d4e57c3991beedffea79c16ee26f073653b9442b666d21bf9495e96d28e3"
         }
       ],
-      "sourceSha256": "5d50f64e1d085a7a7592533efa70cc42db518dd1e08009e948e29e7c178b7ebc"
+      "sourceSha256": "c60109b323c3bd2305d75a157668e7cc23e81e6cb48123b318edf5f31792be97"
     },
     "core": {
       "name": "@hanamesh/core",
@@ -326,7 +326,7 @@
       "tarballSha256": "14690590f8912d6ba9ae8c28c1a2440d8bc739312b357384c8a09dc2769c6174"
     }
   },
-  "payloadSha256": "ba1d3adb5eff0b2d5dd79ae0297198efb68d3a6d9418ac8de00e52e591e9fe17",
+  "payloadSha256": "41f51b46c776d0e5896bddee7ca1899615b135305aa07b45e64522efcf999ac7",
   "files": [
     {
       "path": ".claude-plugin/plugin.json",
@@ -406,7 +406,7 @@
     },
     {
       "path": "lib/agent/catalog.mjs",
-      "sha256": "d6f280ce3e382d10dfab51e36dc23d92a4c14ccf953e97366aa884b34581ff98"
+      "sha256": "6c3db65c677d214e057c9a3a91292f6bb2d98f8b99066d72f228cb63cd3e6c99"
     },
     {
       "path": "lib/agent/cli.mjs",
@@ -482,7 +482,7 @@
     },
     {
       "path": "lib/agent/store.mjs",
-      "sha256": "3c76e14152392b965888e5271f107191747d2833bdc01bfba45caf88331b7d7a"
+      "sha256": "6ab942ee25c0fe58d8079f4087f07619bc939221216cc9acc97b1cfe38b826cf"
     },
     {
       "path": "lib/agent/tools.mjs",
