@@ -324,6 +324,24 @@ export class EventStore {
         this.tail = run.catch(() => { });
         return run;
     }
+    discardRetiredDevices(retired) {
+        const run = this.tail.then(async () => {
+            const next = structuredClone(this.snapshot);
+            const devices = new Set(next.events.map(event => event.deviceId));
+            if (next.withdrawal)
+                devices.add(next.withdrawal.deviceId);
+            const removed = new Set([...devices].filter(retired));
+            if (!removed.size)
+                return;
+            next.events = next.events.filter(event => !removed.has(event.deviceId));
+            if (next.withdrawal && removed.has(next.withdrawal.deviceId))
+                next.withdrawal = null;
+            next.inventory = { last: next.inventory.last };
+            await this.commit(next);
+        });
+        this.tail = run.catch(() => { });
+        return run;
+    }
     withdrawLocal(requestedAt, deviceId) {
         const run = this.tail.then(async () => { if (!validIso(requestedAt) || !validDeviceId(deviceId))
             throw new UsageError('INVALID_WITHDRAWAL'); await this.commit({ ...structuredClone(this.snapshot), events: [], inventory: { last: this.snapshot.inventory.last }, withdrawal: { requestedAt, deviceId, state: 'pending', attempts: 0, deletedEvents: null, lastError: null } }); });

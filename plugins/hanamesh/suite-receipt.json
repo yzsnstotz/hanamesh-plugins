@@ -3,7 +3,7 @@
   "identityKind": "composite-artifact",
   "plugin": {
     "name": "hanamesh",
-    "version": "0.4.3"
+    "version": "0.4.4"
   },
   "capabilities": {
     "readonlyTools": [
@@ -84,8 +84,8 @@
   "components": {
     "usage": {
       "name": "@hanamesh/usage",
-      "version": "0.5.6",
-      "sourceRevision": "e663e0cd7f6229ab850afeb7e295fe4aeb450b43",
+      "version": "0.5.7",
+      "sourceRevision": "33f8450481a16c2035555adfbb99f4c0c2e09a44",
       "workingTreeDirty": false,
       "sourceFiles": [
         {
@@ -102,7 +102,7 @@
         },
         {
           "path": "src/agent/cli.mjs",
-          "sha256": "e1e1089ed67f79d4a5ccf6d3bf21d22dadfa1c155e62f6b6dfae8dbab1176363"
+          "sha256": "dee72991e0a41cdfd98972cf1a1dd9c269b5d312b042ebf9e1a6542b6c050b0f"
         },
         {
           "path": "src/agent/codex-command.mjs",
@@ -134,7 +134,7 @@
         },
         {
           "path": "src/agent/onboarding.mjs",
-          "sha256": "26d7e2a5c73cc792eb013e2435f2d3c23ae4de577a9770cdb90f987748e72b3a"
+          "sha256": "73bd8e6239f2aac6836abc25d7b7898f60e6956b8fc09b724a34878a1976b18f"
         },
         {
           "path": "src/agent/preparation.mjs",
@@ -154,7 +154,7 @@
         },
         {
           "path": "src/agent/runtime.mjs",
-          "sha256": "5eeebea83a8ff15f59f2738655f580e65a6b88e8108a718583f9df54c9699d62"
+          "sha256": "e4bd2f917a8d2e8cbe056593c0434e5d30fc7a872992a2063519eec4ee282d3b"
         },
         {
           "path": "src/agent/sender-lock.mjs",
@@ -170,7 +170,7 @@
         },
         {
           "path": "src/agent/status.mjs",
-          "sha256": "40b5f48b4da1a57828814a97b1b977fb697ffb2fdeb401f30d3be3ea5fde28f3"
+          "sha256": "806614a0e0cac46adfc7e5324a9a1f107653a9e8f21de829cae8073f9be65d16"
         },
         {
           "path": "src/agent/store.mjs",
@@ -190,7 +190,7 @@
         },
         {
           "path": "src/agent/upload.mjs",
-          "sha256": "446acbc7774b7636e34065a355748552414490f40f2e6b059503f4f0be066774"
+          "sha256": "41bf99e4f025aa441991ca92bfdaa42c489920715a2c76f82e12e137639fe7be"
         },
         {
           "path": "src/agent/withdraw.mjs",
@@ -198,11 +198,11 @@
         },
         {
           "path": "agent/.claude-plugin/plugin.json",
-          "sha256": "2ca7ed23fa34e74461c13f86b5364a2316a8148abc0586257f468542c2d784cc"
+          "sha256": "b08cbb0a5a9200c03df7f1aaf11471d26aecfa0da37773c5c2136208c135b129"
         },
         {
           "path": "agent/.codex-plugin/plugin.json",
-          "sha256": "d67d8be3bffd6f026db293b5fcac59e4060f4dd6e67f21b8535350d4a09554b3"
+          "sha256": "b8d54b3da6288591d1ce9f1f97e5534ddde178c6f75e99a231639f5948d1fbff"
         },
         {
           "path": "agent/.gitattributes",
@@ -254,7 +254,7 @@
         },
         {
           "path": "agent/COMPATIBILITY.md",
-          "sha256": "a55517c4389a200c483ffdd5a6b5c112c15c737d338bb89bf40dab3cb735c2a9"
+          "sha256": "9b20f79ca181634d0ebbe688929da8c45cfbdb252041609bf9de4cf9071b659e"
         },
         {
           "path": "agent/hooks/codex.json",
@@ -266,7 +266,7 @@
         },
         {
           "path": "agent/README.md",
-          "sha256": "4a4a358797b86ff33aa233879a175f387b13f04c611580d5d4fbc0aa5f7e1138"
+          "sha256": "e84dc04ecea599190fb303b49c3af56bb46de900a2cc95734be482749c52075d"
         },
         {
           "path": "agent/skills/hanamesh/SKILL.md",
@@ -286,15 +286,15 @@
         },
         {
           "path": "package.json",
-          "sha256": "8c5efe27519d29453d991fcc625e0426bea255d281d07410b278bb9c0d68fbd3"
+          "sha256": "2954cd6ded7f3cd84be149d65721718f9fd561e679935777884fa5dd3c19e9af"
         },
         {
           "path": "package-lock.json",
-          "sha256": "951b628c1e7340f159d1caf0d4fa500061fa2e1e5a87321cbce117032cf21ec4"
+          "sha256": "242f5de1561a413efaf0c802b131976af81341ac46e2b3b9b731c86f9b4c595a"
         },
         {
           "path": "tools/package-agent.mjs",
-          "sha256": "b87b3391b73f49c49f0e8d44a8c52a8ac291ca5dbb817a45dc1610d923702920"
+          "sha256": "77f2126edbd7186c1e4b099f2a1b877cd263c99901cb3ff706c7abedb97d07b2"
         },
         {
           "path": "src/core/agent-event.ts",
@@ -317,24 +317,24 @@
           "sha256": "caf8d4e57c3991beedffea79c16ee26f073653b9442b666d21bf9495e96d28e3"
         }
       ],
-      "sourceSha256": "fd6cd34343dd01c5ab586fd87a67b863ef587b0521e9383f2a57f2bac457b8a0"
+      "sourceSha256": "5d50f64e1d085a7a7592533efa70cc42db518dd1e08009e948e29e7c178b7ebc"
     },
     "core": {
       "name": "@hanamesh/core",
-      "version": "0.6.2",
+      "version": "0.6.3",
       "agentProtocolVersion": 2,
-      "tarballSha256": "4f684db5464dd583e01bad37a5eeacf600a7ccbe75148a633c06f0b5ba5660dd"
+      "tarballSha256": "14690590f8912d6ba9ae8c28c1a2440d8bc739312b357384c8a09dc2769c6174"
     }
   },
-  "payloadSha256": "f5323e5b516d540647a874526fd6fcca543f3594bfd3b959ad4f7ba1778bb0ca",
+  "payloadSha256": "ba1d3adb5eff0b2d5dd79ae0297198efb68d3a6d9418ac8de00e52e591e9fe17",
   "files": [
     {
       "path": ".claude-plugin/plugin.json",
-      "sha256": "2ca7ed23fa34e74461c13f86b5364a2316a8148abc0586257f468542c2d784cc"
+      "sha256": "b08cbb0a5a9200c03df7f1aaf11471d26aecfa0da37773c5c2136208c135b129"
     },
     {
       "path": ".codex-plugin/plugin.json",
-      "sha256": "d67d8be3bffd6f026db293b5fcac59e4060f4dd6e67f21b8535350d4a09554b3"
+      "sha256": "b8d54b3da6288591d1ce9f1f97e5534ddde178c6f75e99a231639f5948d1fbff"
     },
     {
       "path": ".gitattributes",
@@ -386,7 +386,7 @@
     },
     {
       "path": "COMPATIBILITY.md",
-      "sha256": "a55517c4389a200c483ffdd5a6b5c112c15c737d338bb89bf40dab3cb735c2a9"
+      "sha256": "9b20f79ca181634d0ebbe688929da8c45cfbdb252041609bf9de4cf9071b659e"
     },
     {
       "path": "hooks/codex.json",
@@ -410,7 +410,7 @@
     },
     {
       "path": "lib/agent/cli.mjs",
-      "sha256": "769a8a88966ea7b5a3d3606a621915e6d69d0b6d88f2a7760119c3e985eddc4a"
+      "sha256": "718e98546985a3ec3e588bab1b709fbd666fa271a3f165afb5755cb1ea1ecd75"
     },
     {
       "path": "lib/agent/codex-command.mjs",
@@ -442,7 +442,7 @@
     },
     {
       "path": "lib/agent/onboarding.mjs",
-      "sha256": "26d7e2a5c73cc792eb013e2435f2d3c23ae4de577a9770cdb90f987748e72b3a"
+      "sha256": "73bd8e6239f2aac6836abc25d7b7898f60e6956b8fc09b724a34878a1976b18f"
     },
     {
       "path": "lib/agent/preparation.mjs",
@@ -462,7 +462,7 @@
     },
     {
       "path": "lib/agent/runtime.mjs",
-      "sha256": "5eeebea83a8ff15f59f2738655f580e65a6b88e8108a718583f9df54c9699d62"
+      "sha256": "e4bd2f917a8d2e8cbe056593c0434e5d30fc7a872992a2063519eec4ee282d3b"
     },
     {
       "path": "lib/agent/sender-lock.mjs",
@@ -478,7 +478,7 @@
     },
     {
       "path": "lib/agent/status.mjs",
-      "sha256": "40b5f48b4da1a57828814a97b1b977fb697ffb2fdeb401f30d3be3ea5fde28f3"
+      "sha256": "806614a0e0cac46adfc7e5324a9a1f107653a9e8f21de829cae8073f9be65d16"
     },
     {
       "path": "lib/agent/store.mjs",
@@ -498,7 +498,7 @@
     },
     {
       "path": "lib/agent/upload.mjs",
-      "sha256": "446acbc7774b7636e34065a355748552414490f40f2e6b059503f4f0be066774"
+      "sha256": "41bf99e4f025aa441991ca92bfdaa42c489920715a2c76f82e12e137639fe7be"
     },
     {
       "path": "lib/agent/withdraw.mjs",
@@ -546,11 +546,11 @@
     },
     {
       "path": "lib/core/event-store.d.ts",
-      "sha256": "d79aeb3961bfd1f480ba8ca3933e3c5c36cf941e18db0391ab66214d1de4bf78"
+      "sha256": "3daf74895fa10df770c32bbfaa2b0cc3f5dc7c27276a17995c701f6d4b88bfdc"
     },
     {
       "path": "lib/core/event-store.js",
-      "sha256": "6fff540807d53d7d263e0868ea1d63ee7e69ef14af6dc9f9fc26d1bdd602ddf2"
+      "sha256": "efdd9169587c08318a5c542e18940cd6ec2dd1a04db324692afa71c401c50a2c"
     },
     {
       "path": "lib/core/events.d.ts",
@@ -654,7 +654,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "4a4a358797b86ff33aa233879a175f387b13f04c611580d5d4fbc0aa5f7e1138"
+      "sha256": "e84dc04ecea599190fb303b49c3af56bb46de900a2cc95734be482749c52075d"
     },
     {
       "path": "runtime/core/lib/agent-cli.js",
@@ -662,7 +662,7 @@
     },
     {
       "path": "runtime/core/lib/agent.js",
-      "sha256": "7da9a34ad837d832f8f29c0623afa3f0cebade5f9eed8b973aa88754d8dc006a"
+      "sha256": "babfa1cbbf9da07e0a0f5bca7352e1adef0a8c27a264329b98ebea6846485bff"
     },
     {
       "path": "runtime/core/lib/bind-link.js",
@@ -686,7 +686,7 @@
     },
     {
       "path": "runtime/core/lib/shared-device.js",
-      "sha256": "fb16da1bd078fcf569e2cf3e93c851eaea9acdbc4fcf1181b2c5ecd3a6f67145"
+      "sha256": "281b4ccbc29579d8f01e17f585a74ac1863e74b92ffbf7465eec12dd17246232"
     },
     {
       "path": "runtime/core/lib/suite/facts.js",
@@ -710,7 +710,7 @@
     },
     {
       "path": "runtime/core/package.json",
-      "sha256": "a26593a494c983780469b4675333c98af787ddfacc80b2cadacbc3bd49fee437"
+      "sha256": "4f015405ddad6e5a5eaaa8b93cb1f48886922059c306b7da15b87b57987f5cd7"
     },
     {
       "path": "skills/hanamesh/SKILL.md",

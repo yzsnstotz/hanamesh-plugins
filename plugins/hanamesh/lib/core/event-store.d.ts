@@ -79,6 +79,7 @@ export declare class EventStore {
      * Neither the signed event nor its attempt count changes at admission. */
     markUploadIntent(eventIds: string[], pending?: boolean): Promise<void>;
     markAttempts(eventIds: string[], code?: string | null, clearCode?: boolean): Promise<void>;
+    discardRetiredDevices(retired: (deviceId: string) => boolean): Promise<void>;
     withdrawLocal(requestedAt: string, deviceId: string): Promise<void>;
     markWithdrawal(input: {
         state: 'pending' | 'sent' | 'offline' | 'unconfirmed';

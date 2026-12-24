@@ -73,35 +73,46 @@ export function fileSharedDeviceStore(root) {
                 throw new CoreError('CORE_DEVICE_RETIRED', 409);
             return device;
         },
-        /** Called under the portable sender lease after Usage confirms withdrawal. */
+        /** Serialize the check and unlink across DSH and portable clients. No identity data enters the lock. */
         async forget(deviceId) {
             assertDeviceId(deviceId);
-            const existing = await read();
-            if (existing?.deviceId !== deviceId) {
-                if (isRetired(deviceId))
-                    return;
-                throw new CoreError('CORE_DEVICE_CHANGED', 409);
-            }
-            // Persist only the public ID before removing the key so a DSH mirror cannot reclaim it.
+            const { DatabaseSync } = await import('node:sqlite');
+            const lock = new DatabaseSync(join(dir, 'forget.lock.sqlite'));
             try {
-                const marker = await open(retired(deviceId), 'wx', 0o600);
+                lock.exec('BEGIN IMMEDIATE');
+                const existing = await read();
+                if (existing?.deviceId !== deviceId) {
+                    if (isRetired(deviceId))
+                        return;
+                    throw new CoreError('CORE_DEVICE_CHANGED', 409);
+                }
+                // Persist only the public ID before removing the key so a DSH mirror cannot reclaim it.
                 try {
-                    await marker.sync();
+                    const marker = await open(retired(deviceId), 'wx', 0o600);
+                    try {
+                        await marker.sync();
+                    }
+                    finally {
+                        await marker.close();
+                    }
                 }
-                finally {
-                    await marker.close();
+                catch (error) {
+                    if (code(error) !== 'EEXIST')
+                        throw storeUnavailable(error);
+                }
+                try {
+                    await unlink(location);
+                }
+                catch (error) {
+                    if (code(error) !== 'ENOENT')
+                        throw storeUnavailable(error);
                 }
             }
             catch (error) {
-                if (code(error) !== 'EEXIST')
-                    throw storeUnavailable(error);
+                throw error instanceof CoreError ? error : storeUnavailable(error);
             }
-            try {
-                await unlink(location);
-            }
-            catch (error) {
-                if (code(error) !== 'ENOENT')
-                    throw storeUnavailable(error);
+            finally {
+                lock.close();
             }
         },
         async claim(device) {
