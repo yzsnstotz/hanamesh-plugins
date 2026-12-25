@@ -20,8 +20,8 @@ Once website unlinking is confirmed, recording stops and the local queue is clea
 
 - Core source `c1a7252f9fae325f417e939e3a0885566c05bd7a`.
 
-- Usage source `0def8778ebfb03239258cd3b952d77c0ad04c6bb` and Core npm archive SHA-256 `04eb17353d018382d115d338136209df80ecea9ea54ace37950cb6c4cd271918`.
-- Payload SHA-256 `e81a1685ee2ba3294b181153a29571d0de626f11b07a4d8ceb7ecd334f0d70fc`. See the [file inventory](plugins/hanamesh/suite-receipt.json).
+- Usage source `aa04a1e0f5890a58a9d1f995cfa996224fe18a67` and Core npm archive SHA-256 `04eb17353d018382d115d338136209df80ecea9ea54ace37950cb6c4cd271918`.
+- Payload SHA-256 `03644fba7a85d7786c9c815629040d302908a81f3c03ddcaeeaa0ca5e2074290`. See the [file inventory](plugins/hanamesh/suite-receipt.json).
 
 ## 已知限制 / Known limitations (0.4.4)
 
