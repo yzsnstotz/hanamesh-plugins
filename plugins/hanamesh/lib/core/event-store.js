@@ -2,6 +2,7 @@ import { UsageError } from './privacy.js';
 import { canonicalJSON } from './canonical.js';
 import { safeMetadata } from './privacy.js';
 import { validateEvent, validateStoredEvent, hasLegacyNonce } from './events.js';
+import { eventIdForLoader } from './identity.js';
 import { DEFAULT_EVENT_RETENTION_DAYS, DEFAULT_QUERY_LIMIT, DAY_MS, validateRetentionDays, validateQueryLimit } from './policy.js';
 const terminal = new Set(['sent', 'duplicate', 'rejected']);
 const isUnconfirmed = (event) => event.upload.state === 'pending' && ['UPLOAD_ATTEMPT_UNCONFIRMED', 'USAGE_STORAGE_UNAVAILABLE'].includes(event.upload.code ?? '');
@@ -123,11 +124,33 @@ export class EventStore {
         this.tail = run.catch(() => { });
         return run.then(() => inserted);
     }
+    /** Resolve and sign in one durable update. Replays cannot retarget signed bytes. */
+    resolveCards(device, table, sign) {
+        const run = this.tail.then(async () => {
+            let changed = false;
+            const events = this.snapshot.events.map(event => {
+                if (event.deviceId !== device || !event.sourceKey || event.upload.state !== 'pending' || event.signature !== null)
+                    return event;
+                const cardId = table.get(event.sourceKey);
+                changed = true;
+                if (!cardId)
+                    return { ...event, upload: { ...event.upload, state: 'rejected', code: 'SOURCE_MISMATCH', sentAt: new Date(this.now()).toISOString() } };
+                const signed = sign({ ...structuredClone(event), cardId });
+                if (!signed.signature || signed.cardId !== cardId || signed.eventId !== event.eventId || identity(signed) !== identity(event))
+                    throw new UsageError('CORE_SIGNATURE_INVALID');
+                return signed;
+            });
+            if (changed)
+                await this.commit({ ...this.snapshot, events });
+        });
+        this.tail = run.catch(() => { });
+        return run;
+    }
     signPending(signer) {
         let count = 0;
         const run = this.tail.then(async () => {
             const events = this.snapshot.events.map(event => {
-                if (event.upload.state !== 'pending' || event.signature !== null)
+                if (event.upload.state !== 'pending' || event.signature !== null || event.sourceKey)
                     return structuredClone(event);
                 const signed = signer(structuredClone(event));
                 validateEvent(signed);
@@ -153,7 +176,7 @@ export class EventStore {
                 throw new UsageError('INVALID_INVENTORY');
             const seenItems = new Set();
             for (const item of items) {
-                if (item === null || typeof item !== 'object' || Object.keys(item).sort().join('|') !== ['hanaRef', 'version', 'entryId', 'disabled'].sort().join('|') || typeof item.hanaRef !== 'string' || !/^(?:@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*$/i.test(item.hanaRef) || typeof item.version !== 'string' || !/^[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/.test(item.version) || !safeMetadata(item.entryId) || typeof item.disabled !== 'boolean' || seenItems.has(item.entryId))
+                if (item === null || typeof item !== 'object' || (item.sourceKey !== undefined && (typeof item.sourceKey !== 'string' || !/^[a-f0-9]{64}$/.test(item.sourceKey))) || Object.keys(item).filter(k => k !== 'sourceKey').sort().join('|') !== ['hanaRef', 'version', 'entryId', 'disabled'].sort().join('|') || typeof item.hanaRef !== 'string' || !/^(?:@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*$/i.test(item.hanaRef) || typeof item.version !== 'string' || !/^[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/.test(item.version) || !safeMetadata(item.entryId) || typeof item.disabled !== 'boolean' || seenItems.has(item.entryId))
                     throw new UsageError('INVALID_INVENTORY');
                 seenItems.add(item.entryId);
             }
@@ -166,8 +189,14 @@ export class EventStore {
                     return false;
                 }
                 // Keep the installation identity after its detailed record ages out.
-                if (event.source === 'loader' && event.action === 'install')
-                    installIds.add(event.eventId);
+                if (event.source === 'loader' && event.action === 'install') {
+                    // An id without its source would later hide another plugin of the same name; name the source while it is known.
+                    const version = event.evidenceRef?.slice(event.hanaRef.length + 1);
+                    const id = event.sourceKey && version ? eventIdForLoader(event.deviceId, 'install', event.hanaRef, version, event.sourceKey) : event.eventId;
+                    if (id !== event.eventId)
+                        installIds.delete(event.eventId);
+                    installIds.add(id);
+                }
                 return !(terminal.has(event.upload.state) && event.upload.sentAt !== null && Date.parse(event.upload.sentAt) < cutoff);
             }).map(event => {
                 if (event.upload.state === 'sent' || event.upload.state === 'duplicate' || isUnconfirmed(event))

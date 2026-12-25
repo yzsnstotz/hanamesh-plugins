@@ -33,6 +33,10 @@ export class AgentStore {
     if(row!==null){
     if(!row||row.factId!==identity.factId||row.channel!==identity.channel)throw Error('AGENT_FACT_INVALID');
     value={factId:row.factId,channel:row.channel,occurredAt:row.occurredAt,disposition:row.disposition,pluginId:row.pluginId,feature:row.feature,success:row.success};
+    if(row.channel==='claude'&&row.claudeSourceKey!==undefined){
+      if(typeof row.claudeSourceKey!=='string'||!/^[a-f0-9]{64}$/.test(row.claudeSourceKey))throw Error('AGENT_FACT_INVALID');
+      value.claudeSourceKey=row.claudeSourceKey;
+    }
     if(row.channel==='antigravity'&&row.githubOwnerKey!==undefined){
       if(typeof row.githubOwnerKey!=='string'||!/^[a-f0-9]{64}$/.test(row.githubOwnerKey))throw Error('AGENT_FACT_INVALID');
       value.githubOwnerKey=row.githubOwnerKey;
@@ -52,6 +56,7 @@ export class AgentStore {
       }
       if(existing.channel!==identity.channel
         || (existing.remote ? existing.remote.remotePluginId!==value.remote?.remotePluginId : existing.pluginId!==value.pluginId)
+        || existing.claudeSourceKey!==value.claudeSourceKey
         || (existing.githubOwnerKey&&value.githubOwnerKey&&existing.githubOwnerKey!==value.githubOwnerKey)
         || existing.feature!==value.feature) return 'duplicate';
       const next=transcript && existing.disposition!=='ambiguous' && !existing.transcript
@@ -67,6 +72,18 @@ export class AgentStore {
       }
       if(value.githubOwnerKey)next.githubOwnerKey=value.githubOwnerKey;
       await atomicJSON(path,{...next,success:outcome,disposition:'attributed'});return 'promoted';
+    });
+  }
+  /** Calls recorded before sources were kept: the plugin's present source is theirs only when every present install of
+   * it was installed and last updated before the call and names that one source. All others stay unreported. */
+  async recoverClaudeSources(installed){
+    return this.mutate(async()=>{
+      for(const row of await this.rows()){
+        if(row.channel!=='claude'||row.claudeSourceKey||row.wire||row.delivery||row.remote)continue;
+        const installs=installed.filter(plugin=>plugin.pluginId===row.pluginId),key=installs[0]?.claudeSourceKey;
+        if(key&&installs.every(plugin=>plugin.claudeSourceKey===key&&plugin.sourceSince<=Date.parse(row.occurredAt)))
+          await atomicJSON(join(this.dir,row.factId+'.json'),{...row,claudeSourceKey:key});
+      }
     });
   }
   async rows(){

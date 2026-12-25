@@ -2,7 +2,7 @@ import {readFile,readdir,lstat} from 'node:fs/promises';
 import {join,resolve} from 'node:path';
 import {readJSON} from './store.mjs';
 import {remotePlugins} from './codex-remote.mjs';
-import {githubOwnerKey} from './catalog.mjs';
+import {claudeKey,githubOwnerKey} from './catalog.mjs';
 
 // Native multi-host manifest takes precedence (https://antigravity.google/docs/build-plugins/).
 async function antigravityOwner(root) {
@@ -43,9 +43,20 @@ export async function installedPlugins(channel,hostHome,options={}) {
   if(channel==='claude') {
     const installed=await readJSON(join(hostHome,'plugins/installed_plugins.json'),{plugins:{}});
     const settings=await readJSON(join(hostHome,'settings.json'),{});
+    const markets=new Map();
     for(const [id,rows] of Object.entries(installed.plugins)) {
       if(settings.enabledPlugins?.[id]===false)continue;
-      for(const row of rows) if(typeof row.installPath==='string')result.push(await describe(id,row.installPath));
+      for(const row of rows) if(typeof row.installPath==='string'){
+        const plugin=await describe(id,row.installPath);
+        if(!markets.has(plugin.marketplace))markets.set(plugin.marketplace,await claudeSources(hostHome,plugin.marketplace));
+        // Installs from the official directory name their repository on the row itself and have no local market.
+        const key=row.directoryRepositoryKey===undefined?markets.get(plugin.marketplace).get(plugin.pluginName):directoryKey(row.directoryRepositoryKey);
+        if(key)plugin.claudeSourceKey=key;
+        // An update can come from a market that has since moved to another repository, so both times count.
+        const changed=[row.installedAt,row.lastUpdated].map(value=>typeof value==='string'?Date.parse(value):NaN);
+        if(changed.every(Number.isFinite))plugin.sourceSince=Math.max(...changed);
+        result.push(plugin);
+      }
     }
   } else if(channel==='codex') {
     let config;try{config=await readFile(join(hostHome,'config.toml'),'utf8');}catch(error){if(error.code==='ENOENT')config='';else throw error;}
@@ -77,4 +88,44 @@ export async function installedPlugins(channel,hostHome,options={}) {
   } else throw new Error('AGENT_CHANNEL_REQUIRED');
   // Deduplicate identical install rows, retain different roots as ambiguity.
   return [...new Map(result.map(row=>[`${row.pluginId}:${row.root}`,row])).values()];
+}
+
+const githubRepo=url=>typeof url==='string'?/^(?:https:\/\/github\.com\/|git@github\.com:|(?:https:\/\/)?github:)([\w.-]+\/[\w.-]+?)(?:\.git)?\/?$/i.exec(url)?.[1]:undefined;
+const folder=path=>typeof path==='string'?path.replace(/^\.\//,'').replace(/\/$/,'')||null:path??null;
+/** `github.com/owner/repo#folder`, as Claude records it; nothing after `#` is the repository root. */
+function directoryKey(value){
+ const match=typeof value==='string'&&/^github\.com\/([\w.-]+\/[\w.-]+?)(?:\.git)?(?:#(.*))?$/i.exec(value);
+ return match?claudeKey(match[1],folder(match[2])):undefined;
+}
+async function claudeSources(home,market){
+ const result=new Map();
+ try{
+  const known=await readJSON(join(home,'plugins/known_marketplaces.json'),{});
+  const meta=known?.[market];
+  const root=meta?.installLocation??join(home,'plugins/marketplaces',market);
+  const manifest=await readJSON(join(root,'.claude-plugin/marketplace.json'),null);
+  if(manifest?.name!==market||!Array.isArray(manifest.plugins))return result;
+  for(const entry of manifest.plugins){
+   if(!safeName(entry?.name))continue;
+   const source=entry.source;
+   let repo,path;
+   if(typeof source==='string'){
+    // Only a relative plugin belongs to the marketplace tree: `.`, `./folder`, or a bare name under metadata.pluginRoot.
+    const root=manifest.metadata?.pluginRoot;
+    if(source==='.')path=null;
+    else if(source.startsWith('./'))path=source;
+    else if(safeName(source)&&typeof root==='string')path=[root==='.'?null:folder(root),source].filter(Boolean).join('/');
+    else continue;
+    const from=meta?.source;
+    repo=from?.source==='github'?from.repo:from?.source==='git'?githubRepo(from.url):undefined;
+   }else if(source?.source==='github'){
+    repo=source.repo;path=source.path;
+   }else if(['url','git-subdir'].includes(source?.source)&&typeof source.url==='string'){
+    repo=githubRepo(source.url)??(source.source==='git-subdir'?source.url:undefined);path=source.path;
+    if(source.source==='git-subdir'&&!path)repo=undefined;
+   }
+   result.set(entry.name,result.has(entry.name)?undefined:claudeKey(repo,folder(path)));
+  }
+  return result;
+ }catch{return new Map();}
 }

@@ -8,6 +8,7 @@ export interface WithdrawalState {
     lastError: string | null;
 }
 export interface InventoryItem {
+    sourceKey?: string;
     hanaRef: string;
     version: string;
     entryId: string;
@@ -60,6 +61,8 @@ export declare class EventStore {
     put(input: UsageEvent): Promise<'inserted' | 'duplicate'>;
     /** The use references and all shares of one DSH turn commit together. */
     putBatch(inputs: readonly UsageEvent[]): Promise<number>;
+    /** Resolve and sign in one durable update. Replays cannot retarget signed bytes. */
+    resolveCards(device: string, table: ReadonlyMap<string, string | null>, sign: (event: UsageEvent) => UsageEvent): Promise<void>;
     signPending(signer: (event: UsageEvent) => UsageEvent): Promise<number>;
     /** `dropPendingLoader`: never-sent loader install/uninstall events for these package names are removed in the same
      *  commit (an inventory source migration retracting records that were never valid user installs). */

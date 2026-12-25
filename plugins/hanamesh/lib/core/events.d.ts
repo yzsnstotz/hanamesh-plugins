@@ -12,6 +12,9 @@ export interface UsageEvent {
     eventId: string;
     deviceId: string;
     hanaRef: string;
+    /** Local attribution only. Keep hanaRef and historical event ids stable. */
+    sourceKey?: string;
+    cardId?: string;
     action: Action;
     occurredAt: string;
     nonce: string;
