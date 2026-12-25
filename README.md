@@ -1,6 +1,6 @@
 # HanaMesh Agent 0.4.4
 
-One HanaMesh plugin for Claude Code, Codex and Antigravity. The bundled Agent uses the normal Core 0.6.3 artifact and Usage 0.5.7 source. On macOS, verified Node 24.13.1 caches from earlier HanaMesh releases continue to work.
+One HanaMesh plugin for Claude Code, Codex and Antigravity. The bundled Agent uses the normal Core 0.6.3 artifact and Usage 0.5.8 source. On macOS, verified Node 24.13.1 caches from earlier HanaMesh releases continue to work.
 
 Follow the current installation instructions for [Claude Code](https://market.hanamesh.com/en/docs/connect/claude-code) or [Codex](https://market.hanamesh.com/en/docs/connect/codex) and install `hanamesh@hanamesh`. For Antigravity, run `agy plugin install https://github.com/yzsnstotz/hanamesh-plugins/tree/main/plugins/hanamesh`. After installation, use `hanamesh_status` to check local collection, consent and binding status. Review the host's permission prompt before enabling its hooks.
 
@@ -20,8 +20,8 @@ Once website unlinking is confirmed, recording stops and the local queue is clea
 
 - Core source `c1a7252f9fae325f417e939e3a0885566c05bd7a`.
 
-- Usage source `aa04a1e0f5890a58a9d1f995cfa996224fe18a67` and Core npm archive SHA-256 `04eb17353d018382d115d338136209df80ecea9ea54ace37950cb6c4cd271918`.
-- Payload SHA-256 `03644fba7a85d7786c9c815629040d302908a81f3c03ddcaeeaa0ca5e2074290`. See the [file inventory](plugins/hanamesh/suite-receipt.json).
+- Usage source `643e458ece492bcc5df462f86d0864bbd9f15a34` and Core npm archive SHA-256 `04eb17353d018382d115d338136209df80ecea9ea54ace37950cb6c4cd271918`.
+- Payload SHA-256 `7f16c0c31a931b8a4a8be5b5667bce64becdbe7ead7cd95142ed7138cc1d8382`. See the [file inventory](plugins/hanamesh/suite-receipt.json).
 
 ## 已知限制 / Known limitations (0.4.4)
 

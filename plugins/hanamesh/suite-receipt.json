@@ -84,8 +84,8 @@
   "components": {
     "usage": {
       "name": "@hanamesh/usage",
-      "version": "0.5.7",
-      "sourceRevision": "aa04a1e0f5890a58a9d1f995cfa996224fe18a67",
+      "version": "0.5.8",
+      "sourceRevision": "643e458ece492bcc5df462f86d0864bbd9f15a34",
       "workingTreeDirty": false,
       "sourceFiles": [
         {
@@ -286,11 +286,11 @@
         },
         {
           "path": "package.json",
-          "sha256": "9d7e42bfb448eeb355b1235f5aff2448043f9f6172aa750eafdfeb7eb54ea26d"
+          "sha256": "62149cc8e93fbb98699295f0bb140e89de5a0f47e1e0a6c84f6ccaefc317c5fd"
         },
         {
           "path": "package-lock.json",
-          "sha256": "11ea7c518bd2176c124491f5d01167070da0d7998f919ca21a7cd25f2acdeb2f"
+          "sha256": "07d236099b8a11f5b3fa95aa5f224050af9ed277d2070ea6cc49c50c10a2b8ff"
         },
         {
           "path": "tools/package-agent.mjs",
@@ -317,7 +317,7 @@
           "sha256": "caf8d4e57c3991beedffea79c16ee26f073653b9442b666d21bf9495e96d28e3"
         }
       ],
-      "sourceSha256": "5e06c647db7fffc5aad82aecb930dfdcd12b7bf27f37e6adb8c93a55924cacd4"
+      "sourceSha256": "35a113f58075799223eba87590d6e2d16460bbcc13a6f422e824e12b849c7866"
     },
     "core": {
       "name": "@hanamesh/core",
@@ -326,7 +326,7 @@
       "tarballSha256": "04eb17353d018382d115d338136209df80ecea9ea54ace37950cb6c4cd271918"
     }
   },
-  "payloadSha256": "03644fba7a85d7786c9c815629040d302908a81f3c03ddcaeeaa0ca5e2074290",
+  "payloadSha256": "7f16c0c31a931b8a4a8be5b5667bce64becdbe7ead7cd95142ed7138cc1d8382",
   "files": [
     {
       "path": ".claude-plugin/plugin.json",
@@ -642,11 +642,11 @@
     },
     {
       "path": "lib/core/store.d.ts",
-      "sha256": "a2bb3fcfcd9bd48dbc52fb6de063eea5094cc31c1395b8f8ac681897482d089e"
+      "sha256": "022e21ac57bb89d6662625953e56c4fab897ebb96e564675d1391cd49dfeaeae"
     },
     {
       "path": "lib/core/store.js",
-      "sha256": "9287b4f70625228683bc483d62063b88f1381feca15b6b5d7b5e6f01df4a2f55"
+      "sha256": "a53c7fd5a2fd80bd324d2e22c2624e14677852f86be099bc59ba71acf279a9cf"
     },
     {
       "path": "lib/core/types.d.ts",
