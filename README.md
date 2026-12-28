@@ -20,8 +20,8 @@ After unlinking, request a new link and approve it on the website. The new conse
 
 - Core source `cd04e819035a15010013a2508e83809b52850e11`.
 
-- Usage source `1d9bd348ed639ff6d1add86a0923428eb3499455` and Core npm archive SHA-256 `4f684db5464dd583e01bad37a5eeacf600a7ccbe75148a633c06f0b5ba5660dd`.
-- Payload SHA-256 `d7cf5c8a5191901b946160c5329c1333e2260228fb2efe3ae14c3746e3bca389`. See the [file inventory](plugins/hanamesh/suite-receipt.json).
+- Usage source `e4428a2a6b6fb06ae3206f0eda47fd0e0a78f846` and Core npm archive SHA-256 `4f684db5464dd583e01bad37a5eeacf600a7ccbe75148a633c06f0b5ba5660dd`.
+- Payload SHA-256 `8ee51346bbb9b6ede46c87171f4e8a5ef167b153b25879d17bf9f20891798539`. See the [file inventory](plugins/hanamesh/suite-receipt.json).
 
 ## 已知限制 / Known limitations (0.4.3)
 
