@@ -3,7 +3,7 @@
   "identityKind": "composite-artifact",
   "plugin": {
     "name": "hanamesh",
-    "version": "0.4.3"
+    "version": "0.4.4"
   },
   "capabilities": {
     "readonlyTools": [
@@ -85,7 +85,7 @@
     "usage": {
       "name": "@hanamesh/usage",
       "version": "0.5.7",
-      "sourceRevision": "e4428a2a6b6fb06ae3206f0eda47fd0e0a78f846",
+      "sourceRevision": "043dada39e9f7529a52cf8a367c8ac707f264529",
       "workingTreeDirty": false,
       "sourceFiles": [
         {
@@ -202,11 +202,11 @@
         },
         {
           "path": "agent/.claude-plugin/plugin.json",
-          "sha256": "2ca7ed23fa34e74461c13f86b5364a2316a8148abc0586257f468542c2d784cc"
+          "sha256": "b08cbb0a5a9200c03df7f1aaf11471d26aecfa0da37773c5c2136208c135b129"
         },
         {
           "path": "agent/.codex-plugin/plugin.json",
-          "sha256": "d67d8be3bffd6f026db293b5fcac59e4060f4dd6e67f21b8535350d4a09554b3"
+          "sha256": "b8d54b3da6288591d1ce9f1f97e5534ddde178c6f75e99a231639f5948d1fbff"
         },
         {
           "path": "agent/.gitattributes",
@@ -258,7 +258,7 @@
         },
         {
           "path": "agent/COMPATIBILITY.md",
-          "sha256": "a55517c4389a200c483ffdd5a6b5c112c15c737d338bb89bf40dab3cb735c2a9"
+          "sha256": "9b20f79ca181634d0ebbe688929da8c45cfbdb252041609bf9de4cf9071b659e"
         },
         {
           "path": "agent/hooks/codex.json",
@@ -270,7 +270,7 @@
         },
         {
           "path": "agent/README.md",
-          "sha256": "4a4a358797b86ff33aa233879a175f387b13f04c611580d5d4fbc0aa5f7e1138"
+          "sha256": "22b7f915328f6861a1391edf9bf42e8f1f426c38c852ed3de804fce460ed9d3d"
         },
         {
           "path": "agent/skills/hanamesh/SKILL.md",
@@ -321,7 +321,7 @@
           "sha256": "caf8d4e57c3991beedffea79c16ee26f073653b9442b666d21bf9495e96d28e3"
         }
       ],
-      "sourceSha256": "43c4b7219f13087e665cd7334926cb6cf41f0c4d8b17e731033b5c01be234604"
+      "sourceSha256": "7e8ce825aa2b69de05e8b3d1edb112bb1e3760ffbe83c907fd8756f605eff6e3"
     },
     "core": {
       "name": "@hanamesh/core",
@@ -330,15 +330,15 @@
       "tarballSha256": "4f684db5464dd583e01bad37a5eeacf600a7ccbe75148a633c06f0b5ba5660dd"
     }
   },
-  "payloadSha256": "8ee51346bbb9b6ede46c87171f4e8a5ef167b153b25879d17bf9f20891798539",
+  "payloadSha256": "1bf0fda26b2767ffa9293f28c997155e6ddd723a7760771b9ae10c4a3a45b381",
   "files": [
     {
       "path": ".claude-plugin/plugin.json",
-      "sha256": "2ca7ed23fa34e74461c13f86b5364a2316a8148abc0586257f468542c2d784cc"
+      "sha256": "b08cbb0a5a9200c03df7f1aaf11471d26aecfa0da37773c5c2136208c135b129"
     },
     {
       "path": ".codex-plugin/plugin.json",
-      "sha256": "d67d8be3bffd6f026db293b5fcac59e4060f4dd6e67f21b8535350d4a09554b3"
+      "sha256": "b8d54b3da6288591d1ce9f1f97e5534ddde178c6f75e99a231639f5948d1fbff"
     },
     {
       "path": ".gitattributes",
@@ -390,7 +390,7 @@
     },
     {
       "path": "COMPATIBILITY.md",
-      "sha256": "a55517c4389a200c483ffdd5a6b5c112c15c737d338bb89bf40dab3cb735c2a9"
+      "sha256": "9b20f79ca181634d0ebbe688929da8c45cfbdb252041609bf9de4cf9071b659e"
     },
     {
       "path": "hooks/codex.json",
@@ -414,7 +414,7 @@
     },
     {
       "path": "lib/agent/cli.mjs",
-      "sha256": "ea8397bde20512a52e68787d420ba3581a1e57341c937834e5f43bf7b5c88b10"
+      "sha256": "a598ab2c9ce6d3ac4be103a4e377653ca7763f8582e0bde76e22e8ecee93f24b"
     },
     {
       "path": "lib/agent/codex-command.mjs",
@@ -662,7 +662,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "4a4a358797b86ff33aa233879a175f387b13f04c611580d5d4fbc0aa5f7e1138"
+      "sha256": "22b7f915328f6861a1391edf9bf42e8f1f426c38c852ed3de804fce460ed9d3d"
     },
     {
       "path": "runtime/core/lib/agent-cli.js",

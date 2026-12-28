@@ -1,4 +1,4 @@
-# HanaMesh Agent 0.4.3
+# HanaMesh Agent 0.4.4
 
 One HanaMesh plugin for Claude Code, Codex and Antigravity. The bundled Agent uses the normal Core 0.6.2 artifact and Usage 0.5.7 source. On macOS, verified Node 24.13.1 caches from earlier HanaMesh releases continue to work.
 
@@ -6,24 +6,24 @@ Follow the current installation instructions for [Claude Code](https://market.ha
 
 The plugin records minimal call metadata locally. Upload begins after you consent and bind the device on the HanaMesh website. The default service is `https://api.hanamesh.com` and the website is `https://market.hanamesh.com`.
 
-## 0.4.3 升级说明 / Release notes
+## 0.4.4 升级说明 / Release notes
 
-请在同一台电脑上一起更新 Claude Code、Codex 和 Antigravity 使用的 HanaMesh 插件。一台电脑上的工具没全部升级前，同名插件仍可能记到别人名下（与 0.4.2 相同，非新问题）。Antigravity 会核对清单中的 GitHub 仓库所有者。无法识别所有者时仍按名称匹配。
+网站报错、断线或没有答复时，使用、安装和算力记录会留在本机，过一会儿自动重发，网站只记一次。旧版停在「未确认」的记录，升级后约半小时内开始补发，积得多的会更久。只补网站补报期内的（目前 30 天）；解绑或换过授权之前的记录不补。
 
-解绑后，主动请求绑定可获取新链接。请在网站重新点击「同意并绑定」。解绑前的记录不会随新授权上传。此版还修正了 Codex 默认目录为软链接时的宿主识别，并调整了缓存写入量的计算以避免重复计入输入。历史记录不重算。
+请照安装说明在同一台电脑上一起更新 Claude Code、Codex 和 Antigravity 使用的 HanaMesh 插件。没更新的版本不会自动重发。
 
-Update HanaMesh in Claude Code, Codex and Antigravity on the same computer. Until every host is updated, a plugin can still be credited to another publisher with the same plugin name, as in 0.4.2. Antigravity checks the GitHub owner when available and falls back to the plugin name otherwise.
+When the website returns an error, the connection drops or no answer arrives, use, install and compute records stay on this computer and are sent again later. The website counts each record once. Records an earlier version left as unconfirmed start going out within about half an hour of updating; a large backlog takes longer. Only records inside the website's backfill window (currently 30 days) are sent, and none from before an unlink or a new consent.
 
-After unlinking, request a new link and approve it on the website. The new consent excludes earlier records. This release also recognizes a symlinked default Codex home and adjusts input accounting to avoid counting cache writes twice. Prior totals stay unchanged.
+Update HanaMesh in Claude Code, Codex and Antigravity on the same computer by following the install guide. Earlier versions do not send records again.
 
 ## Build inputs
 
 - Core source `cd04e819035a15010013a2508e83809b52850e11`.
 
-- Usage source `e4428a2a6b6fb06ae3206f0eda47fd0e0a78f846` and Core npm archive SHA-256 `4f684db5464dd583e01bad37a5eeacf600a7ccbe75148a633c06f0b5ba5660dd`.
-- Payload SHA-256 `8ee51346bbb9b6ede46c87171f4e8a5ef167b153b25879d17bf9f20891798539`. See the [file inventory](plugins/hanamesh/suite-receipt.json).
+- Usage source `043dada39e9f7529a52cf8a367c8ac707f264529` and Core npm archive SHA-256 `4f684db5464dd583e01bad37a5eeacf600a7ccbe75148a633c06f0b5ba5660dd`.
+- Payload SHA-256 `1bf0fda26b2767ffa9293f28c997155e6ddd723a7760771b9ae10c4a3a45b381`. See the [file inventory](plugins/hanamesh/suite-receipt.json).
 
-## 已知限制 / Known limitations (0.4.3)
+## 已知限制 / Known limitations (0.4.4)
 
 - 更新要自己做：照安装说明再装一次。这一版不保证自动更新。
   Updates are manual: run the install guide again. This release does not promise automatic updates.
@@ -35,5 +35,5 @@ After unlinking, request a new link and approve it on the website. The new conse
   Skill use before the upgrade is not added later.
 - `CODEX_HOME` 里的 `plugins` 目录如果是指向别处的软链接，Codex 中的插件可能被认成 Claude Code，不计入。
   If `plugins` inside `CODEX_HOME` is a symlink to another location, the plugin may be identified as Claude Code in Codex and not counted.
-- 0.4.2 的整链测试使用 Apple 芯片 Mac、本机测试网站和测试模型。0.4.3 在 Windows 和 Linux 上的整链测试尚未完成。
-  The 0.4.2 end-to-end tests used Apple silicon, a local test site and a test model. End-to-end testing of 0.4.3 on Windows and Linux is still pending.
+- 0.4.2 的整链测试使用 Apple 芯片 Mac、本机测试网站和测试模型。0.4.4 在 Windows 和 Linux 上的整链测试尚未完成。
+  The 0.4.2 end-to-end tests used Apple silicon, a local test site and a test model. End-to-end testing of 0.4.4 on Windows and Linux is still pending.
